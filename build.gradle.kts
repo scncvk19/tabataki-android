@@ -39,3 +39,43 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
 }
+
+// Gleiche Sicherheitsupdates für Konfigurationen in den Modulen, die nicht über den buildscript-Classpath laufen:
+// Unified Test Platform (Gerätetests, z. B. com.google.testing.platform:core mit gRPC/Netty) und KSP (Room-Compiler, Guava).
+// Angehoben wird nur, wenn die angeforderte Version älter ist, und nur innerhalb derselben Hauptversion.
+// Guava-"-android"-Varianten in der App bleiben unberührt.
+fun versionKleiner(ist: String, soll: String): Boolean {
+    val a = Regex("\\d+").findAll(ist).map { it.value.toInt() }.toList()
+    val b = Regex("\\d+").findAll(soll).map { it.value.toInt() }.toList()
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val x = a.getOrElse(i) { 0 }
+        val y = b.getOrElse(i) { 0 }
+        if (x != y) return x < y
+    }
+    return false
+}
+
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            val v = requested.version ?: return@eachDependency
+            when {
+                requested.group == "io.netty" && v.startsWith("4.1.") && versionKleiner(v, "4.1.141") -> {
+                    useVersion("4.1.141.Final")
+                    because("Dependabot: Netty-Lücken bis 4.1.136")
+                }
+                requested.group == "com.google.protobuf" &&
+                    requested.name in setOf("protobuf-java", "protobuf-java-util", "protobuf-kotlin") &&
+                    v.startsWith("3.") && versionKleiner(v, "3.25.9") -> {
+                    useVersion("3.25.9")
+                    because("Dependabot: DoS < 3.25.5")
+                }
+                requested.group == "com.google.guava" && requested.name == "guava" &&
+                    v.endsWith("-jre") && versionKleiner(v, "33.8.0") -> {
+                    useVersion("33.8.0-jre")
+                    because("Dependabot: Lücken bis 33.7.1")
+                }
+            }
+        }
+    }
+}
