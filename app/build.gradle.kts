@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 val releaseKeystoreFile = System.getenv("TABATAKI_KEYSTORE_FILE")
 val releaseKeystorePassword = System.getenv("TABATAKI_KEYSTORE_PASSWORD")
 val releaseKeyAlias = System.getenv("TABATAKI_KEY_ALIAS")
@@ -57,9 +59,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         compose = true
     }
@@ -79,4 +78,10 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
 }
