@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.scncvk19.tabataki"
         minSdk = 24
         targetSdk = 35
-        versionCode = (System.getenv("TABATAKI_VERSION_CODE") ?: "10101").toInt()
-        versionName = System.getenv("TABATAKI_VERSION_NAME") ?: "1.1.1"
+        versionCode = (System.getenv("TABATAKI_VERSION_CODE") ?: "10102").toInt()
+        versionName = System.getenv("TABATAKI_VERSION_NAME") ?: "1.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

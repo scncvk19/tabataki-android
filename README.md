@@ -21,25 +21,19 @@ Oberfläche, Ansagen und die 195 mitgelieferten Übungen sind auf Deutsch, Engli
 
 ## Download und Update
 
-**[Tabataki-1.1.1.apk herunterladen](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.1/Tabataki-1.1.1.apk)** · [Release 1.1.1](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.1) · Android 7.0 oder neuer
+**[Tabataki-1.1.2.apk herunterladen](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.2/Tabataki-1.1.2.apk)** · [Release 1.1.2](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.2) · Android 7.0 oder neuer
 
-SHA-256 der signierten APK
+Unter [GitHub Releases](https://github.com/scncvk19/tabataki-android/releases/latest) finde ich die jeweils veröffentlichte APK und ihre SHA-256-Prüfsumme. Ich wähle unter **Assets** die Datei mit der Endung **.apk**.
 
-```text
-a3c0ee74625944042751823647cef397256f804dd9284a91ee9acbda31419283
-```
+### Auf 1.1.2 aktualisieren
 
-Die APK kommt direkt von GitHub Releases. Android kann vor der Installation eine Bestätigung verlangen.
-
-### Von 1.0.15 oder 1.1.0 auf 1.1.1 wechseln
-
-1. **Vor dem Update** wähle ich **Routinen → Zahnrad → Export Backup (JSON)**. In der Datei prüfe ich die Trainingstage unter `days` und die Übungen je Tag unter `routines`. Bei 1.1.0 prüfe ich zusätzlich den Verlauf unter `history`.
+1. **Vor dem Update** wähle ich in 1.1.1 **Routinen → Zahnrad → Sicherung exportieren (JSON)**. In 1.0.15 und 1.1.0 heißt der Eintrag **Export Backup (JSON)**. Ich prüfe in der Datei die Trainingstage unter `days`, die Übungen je Tag unter `routines` und ab 1.1.0 den Verlauf unter `history`.
 2. Ich installiere die signierte APK über die vorhandene App. Bei einer Fehlermeldung lasse ich die alte App installiert und behalte die Sicherung.
 3. Ich prüfe meine Tage und eigenen Übungen. Falls etwas fehlt, wähle ich **Routinen → Zahnrad → JSON ergänzen**. Bei einem Lesefehler kann ich über **Originaldaten sichern** die gespeicherte Tagesliste als Rohtext exportieren.
 
 **Tabataki Preview** hat einen eigenen Datenbereich. Meine dort erfassten Einheiten übernehme ich per JSON-Export aus der Preview und Import in die reguläre App. Die Sicherung bewahre ich privat auf, da sie seit 1.1.0 auch meinen Verlauf enthält.
 
-## Training mit 1.1.1
+## Training mit 1.1.2
 
 | Funktion | So nutze ich sie |
 | --- | --- |
@@ -56,15 +50,17 @@ Unter **Übungen** ergänze ich den Katalog. Beim Sprachwechsel bleiben meine ei
 
 Bei **Jab · Pivot · Jab** sehe ich den Drehschritt zwischen den beiden Schlägen. **Haken L – Haken R** zeigt erst die linke, dann die rechte Hand. Die Skizzen zeigen die linke Hand vorn. Bei einer mehrdeutigen Angabe wie **Haken L/R** lässt die App die Skizze weg.
 
+Bei „Schulterblatt Liegestützen“, „Schulterblätter Liegestütze“ und „Scapula Push-ups“ zeigt die Skizze die Bewegung des oberen Rückens mit gestreckten Armen.
+
 ### Displaysperre und Pausen
 
-- **Ohne aktiven GPS-Dienst** pausiert das Training beim Sperren des Displays oder beim Wechsel in den Hintergrund. Ich setze es von Hand fort.
-- **Mit GPS** hält die App die CPU auch beim Aufwärmen bis zu 90 Minuten am Stück wach. Pause, Abbruch und Ende geben die Sperre frei.
+- **Mit und ohne GPS** kann ich das Display sperren oder die App wechseln. Ein Vordergrunddienst hält die CPU bis zu 90 Minuten am Stück wach. Bei manueller Pause, Abbruch oder Trainingsende endet der Dienst. Beim Fortsetzen startet er erneut.
+- Kann Android den Dienst nicht starten, sehe ich einen Hinweis und der Timer pausiert im Hintergrund. Entferne ich die App aus der Übersicht der zuletzt geöffneten Apps, endet der Dienst.
 - Bei einer Lücke von mehr als zwei Sekunden zwischen Timeraufrufen pausiert das Training automatisch. Die fehlenden Sekunden werden nicht nachgeholt. Geplante Intervallpausen zählen zur Messzeit, manuelle und automatische Unterbrechungen bleiben außen vor.
 
 ### Import und Datensicherung
 
-In 1.1.1 wähle ich unter **Routinen → Zahnrad** die Option **Sicherung exportieren (JSON)**. Beim Ergänzen haben vorhandene Daten Vorrang. Die App erkennt Tage und Verlaufseinträge an ihrer ID, Übungen an Kategorie und Name. Die kompakte Tagesliste darf bis zu 1,5 MB groß sein. Der Import prüft die Datei vor dem Speichern.
+Ab 1.1.1 wähle ich unter **Routinen → Zahnrad** die Option **Sicherung exportieren (JSON)**. Beim Ergänzen haben vorhandene Daten Vorrang. Die App erkennt Tage und Verlaufseinträge an ihrer ID, Übungen an Kategorie und Name. Die kompakte Tagesliste darf bis zu 1,5 MB groß sein. Der Import prüft die Datei vor dem Speichern.
 
 Beim Einlesen der alten Tagesliste aus 1.0.15 kann die App Zahlen in Textform, fehlende Übungslisten, leere Namen und doppelte IDs verarbeiten. Beim ersten Speichern übernimmt Room die Tage aus den bisherigen Einstellungen. Die Migration von Datenbankversion 2 auf 3 erhält die Übungstabelle. Bei Problemen bleibe ich bei der gesicherten Datei und einem Korrekturbuild mit höherer Versionsnummer. Ein Downgrade kann die Daten unzugänglich machen.
 
@@ -113,18 +109,11 @@ Trainingsdaten und Einstellungen werden lokal auf dem Gerät gespeichert. Tabata
 
 Android-Cloud-Backups sowie die Übernahme von App-Daten über die von Android bereitgestellten Backup- und Geräteübertragungsmechanismen sind bewusst deaktiviert bzw. ausgeschlossen. Für eine bewusste Sicherung steht der manuelle JSON-Export zur Verfügung.
 
-## Änderungen in der Preview nach 1.1.1
+## Prüfstand für 1.1.2
 
-- Ich kann den Bildschirm auch ohne GPS sperren oder die App wechseln. Ein Vordergrunddienst hält die CPU während der Einheit bis zu 90 Minuten wach. Manuelle Pause, Abbruch und Ende beenden den Dienst. Beim Fortsetzen startet er erneut. GPS bleibt freiwillig.
-- Falls Android den Dienst nicht starten kann, sehe ich einen Hinweis. Im Hintergrund pausiert das Training dann automatisch. Die Schutzpause bei Zeitlücken über zwei Sekunden bleibt bestehen. Wenn ich die App aus der Übersicht entferne, endet der Dienst.
-- Bei „Schulterblatt Liegestützen“, „Schulterblätter Liegestütze“ und „Scapula Push-ups“ zeigt mir die Skizze die Bewegung des oberen Rückens mit gestreckten Armen.
-- ⬜ Auf dem Handy prüfe ich je zehn Minuten mit und ohne GPS bei gesperrtem Display gegen eine Stoppuhr. Ich prüfe auch Glocke, Ansage, manuelle Pause, Fortsetzen und Abbruch. Ohne GPS erwarte ich keine Standortabfrage und keine Distanz im Verlauf.
-
-## Prüfstand für 1.1.1
-
-- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52819200099) hat die 33 Unit-Tests, Android Lint und die Debug-Builds einschließlich des Android-Testpakets erfolgreich abgeschlossen. Der [Release-Build](https://github.com/scncvk19/tabataki-android/actions/runs/52819200079) hat die signierte APK veröffentlicht.
-- ✅ Im [Review von PR 14](https://github.com/scncvk19/tabataki-android/pull/14#pullrequestreview-6565029267) wurden die Zuordnungen für den Übungskatalog, die Schlagfolgen und die Seitenkürzel geprüft.
-- ⬜ Auf dem Handy prüfe ich das Update mit vorhandenen Daten, die Glockenlautstärke und die anschließende Ansage im Flugmodus. Für GPS vergleiche ich zehn Minuten bei gesperrtem Display mit der Stoppuhr und teste eine bekannte Strecke mit Pause.
+- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52825580184) hat nach dem Merge von PR 16 die 37 Unit-Tests, Android Lint und beide Debug-Builds erfolgreich abgeschlossen. Der Android-Test für den Hintergrundbetrieb wurde dabei nur kompiliert.
+- ✅ Im [Review von PR 16](https://github.com/scncvk19/tabataki-android/pull/16#pullrequestreview-6565369277) lief der Timer in der Simulation bei gesperrtem Display ohne GPS bis zum Ende. Die App zählte die Einheit einmal.
+- ⬜ Auf dem Handy prüfe ich das Update mit vorhandenen Daten und vergleiche die Endzeit bei gesperrtem Display je zehn Minuten mit und ohne GPS mit einer Stoppuhr. Ich prüfe Glocke, Ansage, Pause und Fortsetzen. Mit GPS kontrolliere ich die Strecke, ohne GPS erwarte ich keine Standortabfrage und keine Distanz.
 
 ## Feedback
 
@@ -150,25 +139,19 @@ The interface, voice cues and all 195 built-in exercises are available in German
 
 ## Download and update
 
-**[Download Tabataki-1.1.1.apk](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.1/Tabataki-1.1.1.apk)** · [Release 1.1.1](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.1) · Android 7.0 or later
+**[Download Tabataki-1.1.2.apk](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.2/Tabataki-1.1.2.apk)** · [Release 1.1.2](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.2) · Android 7.0 or later
 
-SHA-256 of the signed APK
+I can find the latest published APK and its SHA-256 digest on [GitHub Releases](https://github.com/scncvk19/tabataki-android/releases/latest). Under **Assets** I choose the file ending in **.apk**.
 
-```text
-a3c0ee74625944042751823647cef397256f804dd9284a91ee9acbda31419283
-```
+### Updating to 1.1.2
 
-GitHub Releases distributes the APK directly. Android may ask for confirmation before installation.
-
-### Updating from 1.0.15 or 1.1.0 to 1.1.1
-
-1. **Before updating**, I select **Routines → gear icon → Export Backup (JSON)**. In the file, I check my training days under `days`, each day's exercises under `routines` and, from 1.1.0 onward, my sessions under `history`.
+1. **Before updating** from 1.1.1, I select **Routines → gear icon → Export backup (JSON)**. In 1.0.15 and 1.1.0 the option is called **Export Backup (JSON)**. I check the file for training days under `days`, exercises under `routines` and, from 1.1.0 onward, sessions under `history`.
 2. I install the signed APK over the existing app. If installation fails, I keep the old app and the backup.
 3. I check my days and custom exercises. To add missing entries, I use **Routines → gear icon → Add from JSON**. If the stored day list cannot be read, **Save original data** exports the raw text.
 
 **Tabataki Preview** stores data separately. I can export a JSON backup from Preview and import it into the regular app. I keep this file private because backups from 1.1.0 onward include workout history.
 
-## Training with 1.1.1
+## Training with 1.1.2
 
 | Feature | How I use it |
 | --- | --- |
@@ -185,15 +168,17 @@ I add custom exercises in **Exercises**. My own text stays in its original langu
 
 **Jab · Pivot · Jab** shows the pivot between the punches. **Left hook – right hook** shows the left hand first, then the right. The illustrations use a left-hand lead. An ambiguous label such as **Hook L/R** has no illustration.
 
+The sketch for “Scapula Push-ups”, “Scapular Push-up” and “Schulterblätter Liegestütze” shows the upper back moving with straight arms.
+
 ### Screen lock and pauses
 
-- **Without an active GPS service**, the timer pauses when I lock the screen or switch to another app. I resume manually.
-- **With GPS**, the app keeps the CPU awake for up to 90 minutes at a time, including warm-up. Pausing, stopping or completing the workout releases the lock.
+- **With or without GPS**, I can lock the screen or switch apps. A foreground service keeps the CPU awake for up to 90 minutes at a time. Pausing manually, stopping or completing the workout stops the service. Resuming restarts it.
+- If Android cannot start the service, I see a warning and the timer pauses in the background. Removing the app from recent tasks stops the service.
 - A gap of more than two seconds between timer ticks pauses the workout automatically. Missed seconds are discarded. Scheduled interval rests count towards measured time. Manual and automatic pauses do not.
 
 ### Import and backup
 
-In 1.1.1, I select **Routines → gear icon → Export backup (JSON)** to save a copy. Existing data takes priority on import. The app matches days and sessions by ID and exercises by category and name. The compact day list is limited to 1.5 MB. Files are validated before saving.
+From 1.1.1 onward, I select **Routines → gear icon → Export backup (JSON)** to save a copy. Existing data takes priority on import. The app matches days and sessions by ID and exercises by category and name. The compact day list is limited to 1.5 MB. Files are validated before saving.
 
 When reading stored days from 1.0.15, the app handles numbers saved as text, missing routine lists, blank names and duplicate IDs. Room takes over the old day list on first save. Database migration 2 to 3 preserves the exercise table. If there is a problem, I keep my backup and use a corrective build with a higher version code. A downgrade may make data inaccessible.
 
@@ -236,24 +221,17 @@ New releases are created automatically and signed with the configured release ke
 
 ## Privacy
 
-No account or location permission is needed for the timer. Optional GPS uses precise location for the selected run via an Android foreground service, including when locked. Only distance and duration are stored, never coordinates. Voice cues use an installed offline Android voice.
+No account or location permission is needed for the timer. Optional GPS uses precise location for the selected run via an Android foreground service, including when locked. On Android 13 and later, the notification may be missing from the notification drawer. Only distance and duration are stored, never coordinates. Voice cues use an installed offline Android voice.
 
 Training data and settings are stored locally on the device. Tabataki currently does not use its own backend server for this data and does not transmit it to its own online service.
 
 Android cloud backups and app-data transfer through Android's backup and device-transfer mechanisms are intentionally disabled or excluded. A manual JSON export is available for deliberate backups.
 
-## Preview changes after 1.1.1
+## Verification for 1.1.2
 
-- I can lock the screen or switch apps even without GPS. A foreground service keeps the CPU awake for up to 90 minutes per uninterrupted session. Pausing manually, stopping or completing the workout stops the service. Resuming restarts it. GPS remains optional.
-- If Android cannot start the service, I see a warning and the timer pauses in the background. Gaps over two seconds still pause the timer. Removing the app from recent tasks stops the service.
-- The sketch for “Scapula Push-ups”, “Scapular Push-up” and “Schulterblätter Liegestütze” shows the upper back moving with straight arms.
-- ⬜ On a phone I will compare ten minutes of locked-screen training against a stopwatch, once with GPS and once without. I will check bells, voice cues, pause, resume and stop. Without GPS I expect no location prompt and no recorded distance.
-
-## Verification for 1.1.1
-
-- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52819200099) passed 33 unit tests and Android Lint and built the debug and Android test APKs. The [release workflow](https://github.com/scncvk19/tabataki-android/actions/runs/52819200079) published the signed APK.
-- ✅ The [review of PR 14](https://github.com/scncvk19/tabataki-android/pull/14#pullrequestreview-6565029267) checked exercise mappings, punch sequences and left/right abbreviations.
-- ⬜ On a physical device I still need to check the update with existing data, bell volume and the following voice cue in airplane mode. For GPS I will compare ten minutes with a locked screen against a stopwatch and test a known route with a pause.
+- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52825580184) passed 37 unit tests and Android Lint and built both debug APKs after PR 16 merged. The Android background test was compiled only.
+- ✅ In the [review of PR 16](https://github.com/scncvk19/tabataki-android/pull/16#pullrequestreview-6565369277), a simulated workout finished with the screen locked and GPS off. It was recorded once.
+- ⬜ On a phone I will check the update with existing data and compare two ten-minute locked-screen workouts against a stopwatch, once with GPS and once without. I will check bells, voice cues, pause and resume. With GPS I will verify the distance. Without GPS I expect no location prompt and no recorded distance.
 
 ## Feedback
 
