@@ -76,6 +76,7 @@ class RunTracker {
 // One instance per uninterrupted workout segment. A lock immediately after Start
 // can reach onStop before Android calls onStartCommand. Wait for the result.
 internal class WorkoutBackground(val run: RunTracker?, val language: Language, private val pause: () -> Unit) {
+    val id = java.util.UUID.randomUUID().toString()
     var failed by mutableStateOf(false)
         private set
     private var hidden = false
@@ -87,6 +88,7 @@ internal class WorkoutBackground(val run: RunTracker?, val language: Language, p
 
     fun unavailable() {
         failed = true
+        run?.unavailable = true
         if (hidden) pause()
     }
 }
@@ -97,6 +99,7 @@ class TimerService : WorkoutService()
 
 abstract class WorkoutService : Service() {
     companion object {
+        private const val SEGMENT = "workout_segment"
         private var active: WorkoutBackground? = null
 
         private fun intent(context: Context, segment: WorkoutBackground) =
@@ -107,7 +110,7 @@ abstract class WorkoutService : Service() {
             try {
                 // Start and Resume are visible user actions. A cancelled start
                 // can exit without a foreground-service promotion deadline.
-                checkNotNull(context.startService(intent(context, segment)))
+                checkNotNull(context.startService(intent(context, segment).putExtra(SEGMENT, segment.id)))
             } catch (_: RuntimeException) {
                 active = null
                 segment.unavailable()
@@ -116,6 +119,7 @@ abstract class WorkoutService : Service() {
 
         internal fun finish(context: Context, segment: WorkoutBackground) {
             segment.run?.updateState(running = false, inRunBlock = false)
+            segment.run?.attach(null)
             if (active === segment) {
                 active = null
                 context.stopService(intent(context, segment))
@@ -130,7 +134,8 @@ abstract class WorkoutService : Service() {
     protected open fun stopTracking() = Unit
 
     private fun release() {
-        owner?.run?.attach(null)
+        // A resumed workout reuses the GPS tracker, never detach its new callback.
+        if (owner === active) owner?.run?.attach(null)
         stopTracking()
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
@@ -141,7 +146,9 @@ abstract class WorkoutService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val segment = active
-        if (segment == null || (segment.run != null) != (this is RunService)) {
+        // A queued Start may arrive after Stop and Resume on the same service.
+        if (segment == null || intent?.getStringExtra(SEGMENT) != segment.id ||
+            (segment.run != null) != (this is RunService)) {
             stopSelf(startId)
             return START_NOT_STICKY
         }

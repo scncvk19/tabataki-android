@@ -20,6 +20,9 @@ class BackgroundTimerTest {
                 timer = ViewModelProvider(activity)[TabataState::class.java]
                 timer.setManualMode()
                 timer.startTimer()
+                // Resume before the service has handled the first request.
+                timer.togglePause()
+                timer.togglePause()
             }
             scenario.moveToState(Lifecycle.State.CREATED)
             SystemClock.sleep(2500L)
