@@ -18,11 +18,10 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-fun Language.word(de: String, en: String) = if (this == Language.DE) de else en
-
 private fun duration(seconds: Int) = String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
 
-fun distance(meters: Float) = String.format(Locale.getDefault(), "%.2f km", meters / 1000)
+fun distance(meters: Float, lang: Language) =
+    String.format(Locale.getDefault(), "%.2f ", meters / 1000) + lang.text("unit_km")
 
 @Composable
 fun PlanShortcut(state: TabataState) {
@@ -37,22 +36,22 @@ fun PlanShortcut(state: TabataState) {
     }
     if (days.isEmpty() && ready) {
         OutlinedButton(onClick = { open.launch("application/json") }) {
-            Text(lang.word("Trainingsplan öffnen", "Open plan"))
+            Text(lang.text("open_plan"))
         }
         return
     }
     val plan = remember(days, history) { history?.let { progress(days, it) } } ?: return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(lang.word("Trainingsplan", "Training plan") + "   ${plan.count} / ${plan.total}",
+            Text(lang.text("plan") + "   ${plan.count} / ${plan.total}",
                 style = MaterialTheme.typography.titleMedium)
             LinearProgressIndicator(progress = { plan.count.toFloat() / plan.total }, modifier = Modifier.fillMaxWidth())
             val next = plan.next
             when {
-                next == null -> Text(lang.word("Plan abgeschlossen", "Plan complete"))
+                next == null -> Text(lang.text("plan_done"))
                 state.dayId == next.id -> Text(next.name)
                 else -> Button(onClick = { state.applyPlaylist(next) }) {
-                    Text(lang.word("Weiter mit ", "Next · ") + next.name)
+                    Text(lang.text("continue_with") + next.name)
                 }
             }
         }
@@ -70,7 +69,7 @@ fun CoachControls(state: TabataState) {
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Checkbox(state.speech, state::changeSpeech)
-        Text(lang.word("Ansage", "Voice"))
+        Text(lang.text("voice"))
         Spacer(Modifier.weight(1f))
         Checkbox(state.gps, { enabled ->
             denied = false
@@ -78,14 +77,11 @@ fun CoachControls(state: TabataState) {
                 request.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
             } else state.gps = enabled
         })
-        Text(lang.word("GPS für diesen Lauf", "GPS for this run"))
+        Text(lang.text("gps_run"))
     }
-    if (denied) Text(lang.word("Ohne genauen Standort läuft der Timer ohne GPS.",
-        "Precise location unavailable. Timer works without GPS."))
-    if (state.speech && state.coach.unavailable) Text(lang.word(
-        "Keine passende Offline-Stimme verfügbar. Die Signaltöne bleiben aktiv.",
-        "Offline voice unavailable. Beeps remain active."))
-    if (state.saveFailed) Text(lang.word("Verlauf konnte nicht gespeichert werden.", "Could not save session."))
+    if (denied) Text(lang.text("gps_denied"))
+    if (state.speech && state.coach.unavailable) Text(lang.text("voice_unavailable"))
+    if (state.saveFailed) Text(lang.text("history_not_saved"))
 }
 
 private fun trend(values: List<Int>, format: (Int) -> String): String =
@@ -95,6 +91,7 @@ private fun trend(values: List<Int>, format: (Int) -> String): String =
 fun JournalScreen(state: TabataState) {
     val history by state.journal.observe().collectAsState(initial = emptyList())
     val lang = state.appLang
+    val perKm = lang.text("unit_min") + "/" + lang.text("unit_km")
     val scope = rememberCoroutineScope()
     var edit by remember { mutableStateOf<Session?>(null) }
     var remove by remember { mutableStateOf<Session?>(null) }
@@ -106,39 +103,38 @@ fun JournalScreen(state: TabataState) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text(lang.word("Entwicklung", "Progress"), style = MaterialTheme.typography.headlineMedium)
-            Text("${history.size} " + lang.word("Einheiten", "sessions") +
-                "  ·  ${history.sumOf { it.seconds.toLong() } / 60} min")
+            Text(lang.text("progress"), style = MaterialTheme.typography.headlineMedium)
+            Text(lang.text("sessions") + history.size +
+                "  ·  ${history.sumOf { it.seconds.toLong() } / 60} " + lang.text("unit_min"))
             val runs = history.filter { it.pace != null }
             val reps = history.mapNotNull { it.reps }
             if (runs.isNotEmpty()) {
-                Text(lang.word("Letzte Läufe", "Latest runs"), color = MaterialTheme.colorScheme.primary)
-                Text(trend(runs.map { it.meters }) { distance(it.toFloat()) })
-                Text(trend(runs.mapNotNull { it.pace }, ::duration) + " min/km")
+                Text(lang.text("latest_runs"), color = MaterialTheme.colorScheme.primary)
+                Text(trend(runs.map { it.meters }) { distance(it.toFloat(), lang) })
+                Text(trend(runs.mapNotNull { it.pace }, ::duration) + " $perKm")
             }
             if (reps.isNotEmpty()) {
-                Text(lang.word("Kniebeugen · erster Satz", "Squats · first set"), color = MaterialTheme.colorScheme.primary)
+                Text(lang.text("first_set"), color = MaterialTheme.colorScheme.primary)
                 Text(trend(reps) { it.toString() })
             }
-            if (history.isEmpty()) Text(lang.word("Nach dem ersten Training siehst du hier deine Ergebnisse.",
-                "Finish a session to see your results here."))
-            if (error) Text(lang.word("Speichern fehlgeschlagen", "Save failed"))
+            if (history.isEmpty()) Text(lang.text("history_empty"))
+            if (error) Text(lang.text("save_failed"))
         }
         items(history, key = { it.id }) { session ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
                     Text(date.format(Date(session.finished)), style = MaterialTheme.typography.labelLarge)
                     Text(session.name, style = MaterialTheme.typography.titleLarge)
-                    Text(duration(session.seconds) + " min")
+                    Text(duration(session.seconds) + " " + lang.text("unit_min"))
                     if (session.gpsSeconds > 0) Text(if (session.meters == 0)
-                        lang.word("Keine GPS-Distanz", "No GPS distance")
-                        else distance(session.meters.toFloat()) + " · " + duration(session.gpsSeconds) +
-                            " min" + (session.pace?.let { " · ${duration(it)} min/km" } ?: ""))
+                        lang.text("no_distance")
+                        else distance(session.meters.toFloat(), lang) + " · " + duration(session.gpsSeconds) +
+                            " ${lang.text("unit_min")}" + (session.pace?.let { " · ${duration(it)} $perKm" } ?: ""))
                     Row {
                         TextButton(onClick = { edit = session }) {
-                            Text(lang.word("Kniebeugen", "Squats") + "  " + (session.reps?.toString() ?: "+"))
+                            Text(lang.text("squats") + "  " + (session.reps?.toString() ?: "+"))
                         }
-                        TextButton(onClick = { remove = session }) { Text(lang.word("Löschen", "Delete")) }
+                        TextButton(onClick = { remove = session }) { Text(lang.text("delete")) }
                     }
                 }
             }
@@ -147,7 +143,7 @@ fun JournalScreen(state: TabataState) {
     edit?.let { session ->
         var value by remember(session.id) { mutableStateOf(session.reps?.toString().orEmpty()) }
         AlertDialog(onDismissRequest = { edit = null },
-            title = { Text(lang.word("Kniebeugen · erster Satz", "Squats · first set")) },
+            title = { Text(lang.text("first_set")) },
             text = { OutlinedTextField(value, { value = it.filter(Char::isDigit).take(4) },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) },
             confirmButton = { TextButton(onClick = {
@@ -157,13 +153,12 @@ fun JournalScreen(state: TabataState) {
     }
     remove?.let { session ->
         AlertDialog(onDismissRequest = { remove = null },
-            title = { Text(lang.word("Eintrag löschen?", "Delete entry?")) },
-            text = { Text(session.name + "\n" + lang.word("Der Planfortschritt wird neu berechnet.",
-                "Plan progress will be recalculated.")) },
+            title = { Text(lang.text("delete_entry")) },
+            text = { Text(session.name + "\n" + lang.text("delete_entry_text")) },
             dismissButton = { TextButton(onClick = { remove = null }) { Text(AppStrings.get(lang, "cancel")) } },
             confirmButton = { TextButton(onClick = {
                 change { state.journal.remove(session.id) }
                 remove = null
-            }) { Text(lang.word("Löschen", "Delete")) } })
+            }) { Text(lang.text("delete")) } })
     }
 }

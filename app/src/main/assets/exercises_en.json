@@ -1,0 +1,9 @@
+{
+  "exercises": {
+    "side plank": ["Side Plank", "Keep the elbow below the shoulder, lift the hips and hold."],
+    "hip hinge": ["Hip Hinge", "Push the hips back and keep the spine long."],
+    "jogging": ["Jogging", "Run at an easy pace and keep breathing steadily."],
+    "walking": ["Walking", "Walk upright at an even pace."],
+    "jab": ["Jab", "Extend the lead hand and return to guard at once."]
+  }
+}

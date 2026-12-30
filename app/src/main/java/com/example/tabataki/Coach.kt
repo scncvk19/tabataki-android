@@ -28,7 +28,8 @@ class Coach(context: Context) {
         }
     }
 
-    fun say(language: Language, text: String) {
+    // The voice starts after the first strikes of the bell have faded.
+    fun say(language: Language, text: String, afterBell: Boolean = false) {
         pending = language to text
         if (!ready) return
         unavailable = runCatching {
@@ -38,10 +39,11 @@ class Coach(context: Context) {
                 !it.isNetworkConnectionRequired && it.locale.language == locale.language &&
                     "notInstalled" !in it.features.orEmpty()
             }.maxByOrNull { it.quality }
+            tts.stop()
+            if (afterBell) tts.playSilentUtterance(1000, TextToSpeech.QUEUE_FLUSH, "bell")
             voice == null || tts.setVoice(voice) != TextToSpeech.SUCCESS ||
-                tts.speak(text.replace("·", ", ").replace("L/R", if (language == Language.DE)
-                    "links und rechts" else "left and right").take(300),
-                    TextToSpeech.QUEUE_FLUSH, null, "exercise") == TextToSpeech.ERROR
+                tts.speak(text.replace("·", ", ").replace("L/R", language.text("say_sides")).take(300),
+                    TextToSpeech.QUEUE_ADD, null, "exercise") == TextToSpeech.ERROR
         }.getOrDefault(true)
     }
 

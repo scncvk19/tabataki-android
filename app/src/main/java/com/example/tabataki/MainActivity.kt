@@ -137,7 +137,7 @@ private fun TabatakiApp(tabataState: TabataState) {
                     Column {
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
                             NavigationBarItem(
-                                icon = { Icon(Icons.Default.PlayArrow, contentDescription = "Timer") },
+                                icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
                                 label = { Text(str("tabataki_tab")) },
                                 selected = selectedTab == 0,
                                 onClick = { selectedTab = 0 },
@@ -148,8 +148,8 @@ private fun TabatakiApp(tabataState: TabataState) {
                                 )
                             )
                             NavigationBarItem(
-                                icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Routines") },
-                                label = { Text(if (lang == Language.DE) "Routinen" else "Routines") },
+                                icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+                                label = { Text(str("tab_routines")) },
                                 selected = selectedTab == 1,
                                 onClick = { selectedTab = 1 },
                                 colors = NavigationBarItemDefaults.colors(
@@ -161,8 +161,8 @@ private fun TabatakiApp(tabataState: TabataState) {
                                 )
                             )
                             NavigationBarItem(
-                                icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Exercises") },
-                                label = { Text(if (lang == Language.DE) "Übungen" else "Library") },
+                                icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+                                label = { Text(str("ex")) },
                                 selected = selectedTab == 2,
                                 onClick = { selectedTab = 2 },
                                 colors = NavigationBarItemDefaults.colors(
@@ -175,7 +175,7 @@ private fun TabatakiApp(tabataState: TabataState) {
                             )
                             NavigationBarItem(
                                 icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
-                                label = { Text(lang.word("Verlauf", "History")) },
+                                label = { Text(lang.text("history")) },
                                 selected = selectedTab == 3,
                                 onClick = { selectedTab = 3 }
                             )

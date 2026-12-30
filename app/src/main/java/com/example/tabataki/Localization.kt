@@ -3,7 +3,7 @@ package com.example.tabataki
 enum class Language { EN, DE, ES, FR, IT, TR, RU }
 
 object AppStrings {
-    private val strings = mapOf(
+    internal val strings = mapOf(
         Language.EN to mapOf(
             "timer" to "TABATAKI",
             "work" to "Work Time",
@@ -71,7 +71,7 @@ object AppStrings {
             "pause" to "PAUSE",
             "resume" to "WEITER",
             "prepare" to "BEREIT",
-            "work_phase" to "WORK",
+            "work_phase" to "ARBEIT",
             "rest_phase" to "PAUSE",
             "days_tab" to "Tage & Übungen",
             "tabataki_tab" to "Tabataki",
@@ -378,10 +378,12 @@ object AppStrings {
             "ex_name_label" to "Название Упражнения",
             "cat_label" to "Категория (напр. ТЕННИС)",
             "focus_input" to "Фокус / Целевая мышца",
-            "desc_input" to "Описание"
+            "desc_input" to "Описание",
+            "del_cat_title" to "Удалить категорию?",
+            "del_cat_desc" to "Удалить эту категорию и ВСЕ её упражнения? Это действие нельзя отменить."
         )
     )
     fun get(lang: Language, key: String): String {
-        return strings[lang]?.get(key) ?: strings[Language.EN]?.get(key) ?: " "
+        return strings[lang]?.get(key) ?: uiTexts[key]?.get(lang.ordinal) ?: strings[Language.EN]?.get(key) ?: " "
     }
 }
