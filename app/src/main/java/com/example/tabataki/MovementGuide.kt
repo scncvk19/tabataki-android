@@ -16,10 +16,11 @@ import androidx.compose.ui.unit.dp
 
 // Side views in a 120 x 100 frame. Head, shoulder, hip, elbow, hand, knee, foot,
 // followed by an optional far elbow, hand, knee and foot.
-private data class Guide(val start: List<Int>, val finish: List<Int>, val cue: String)
+internal data class Guide(val start: List<Int>, val finish: List<Int>, val cue: String)
 
-private fun movement(name: String, lang: Language): Guide? {
+internal fun movement(name: String, lang: Language): Guide? {
     val stand = listOf(59,12, 59,24, 58,54, 60,39, 61,54, 59,74, 59,94)
+    val bothSides = stand + stand.drop(6)
     val hinge = listOf(78,36, 68,42, 42,56, 68,57, 68,72, 58,72, 55,94)
     val plank = listOf(99,55, 87,59, 56,71, 87,76, 87,94, 34,81, 13,94)
     val guard = listOf(64,15, 60,27, 55,56, 67,42, 74,26, 74,71, 78,94, 54,43, 62,27, 44,74, 30,94)
@@ -32,7 +33,7 @@ private fun movement(name: String, lang: Language): Guide? {
         "rudern mit hanteln", "dumbbell row" -> Guide(hinge,
             listOf(78,36, 68,42, 42,56, 51,39, 56,54, 58,72, 55,94),
             lang.word("Ellbogen zur Hüfte ziehen. Oberkörper ruhig halten.", "Draw elbows towards hips. Keep torso still."))
-        "ausfallschritt zurück", "reverse lunge" -> Guide(stand,
+        "ausfallschritt zurück", "reverse lunge" -> Guide(bothSides,
             listOf(58,28, 57,40, 55,69, 60,55, 61,69, 78,70, 78,94, 55,55, 54,69, 45,90, 22,94),
             lang.word("Einen Fuß zurücksetzen. Vorderen Fuß voll belasten.", "Step back. Keep the front foot planted."))
         "liegestütz", "push-up", "push-ups" -> Guide(plank,
@@ -54,7 +55,7 @@ private fun movement(name: String, lang: Language): Guide? {
             listOf(14,65, 24,75, 54,91, 24,94, 42,94, 78,92, 102,94),
             listOf(12,68, 24,74, 55,82, 24,94, 42,94, 78,88, 102,94),
             lang.word("Ellbogen unter der Schulter. Hüfte anheben und halten.", "Elbow below shoulder. Lift hips and hold."))
-        "knieheben l/r", "high knees" -> Guide(stand,
+        "knieheben l/r", "high knees" -> Guide(bothSides,
             listOf(59,12, 59,24, 58,54, 67,38, 82,35, 79,54, 79,74, 48,38, 53,52, 59,74, 59,94),
             lang.word("Knie abwechselnd anheben. Aufrecht bleiben.", "Alternate knee lifts. Stay tall."))
         "jab", "jab · zügig zurück", "jab · distanz halten", "jab – cross · raus", "jab – cross – jab" -> Guide(guard,
@@ -77,7 +78,7 @@ fun MovementGuide(name: String, lang: Language) {
         fun coord(i: Int) = (guide.start[i] + (guide.finish[i] - guide.start[i]) * phase) * scale
         fun p(i: Int) = Offset(center.x - 60 * scale + coord(i * 2), coord(i * 2 + 1))
         fun link(i: Int, j: Int, far: Boolean = false) {
-            val color = if (far) body.copy(alpha = .46f) else if (j >= 3) accent else body
+            val color = if (far) androidx.compose.ui.graphics.Color(0xFF74B6B3) else if (j >= 3) accent else body
             drawLine(color, p(i), p(j), scale * 5, StrokeCap.Round)
         }
         drawLine(body.copy(alpha = .35f), Offset(center.x - 57 * scale, 97 * scale),
