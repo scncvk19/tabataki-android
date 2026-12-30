@@ -142,6 +142,9 @@ class ExerciseTextsTest {
             "roll" to "In den Knien unter dem Schlag abrollen.", "pivot" to "Auf dem vorderen Fußballen drehen und das hintere Bein mitnehmen.",
             "block" to "Beide Hände eng am Kopf halten und den Schlag blocken.", "feint" to "Einen Schlag nur andeuten.",
             "angle" to "Mit einem Schritt seitlich aus der Linie gehen.", "counter" to "Mit einem Schlag deiner Wahl kontern.",
+            "left hook" to "Mit gebeugtem linken Arm den Haken schlagen.", "right hook" to "Mit gebeugtem rechten Arm den Haken schlagen.",
+            "left uppercut" to "Mit der linken Hand von unten nach oben schlagen.",
+            "right uppercut" to "Mit der rechten Hand von unten nach oben schlagen.",
             "low jab" to "In die Knie gehen und mit der Führhand gerade zum Körper schlagen.",
             "low cross" to "In die Knie gehen und mit der Schlaghand gerade zum Körper schlagen.",
             "body shot" to "In die Knie gehen und zum Körper schlagen.", "head shot" to "Zum Kopf schlagen.")
@@ -156,6 +159,9 @@ class ExerciseTextsTest {
             "Jab – Cross · Pivot" to "jab,cross,pivot", "Pivot · Cross – Haken" to "pivot,cross,lead hook",
             "Doppeljab · Pivot" to "jab,jab,pivot", "Jab – Cross · Winkel" to "jab,cross,angle",
             "Jab tief · Jab hoch" to "low jab,jab", "Jab hoch · Cross tief" to "jab,low cross",
+            "Rechter Haken – Cross" to "right hook,cross", "Linker Haken" to "left hook", "Cross – Haken links" to "cross,left hook",
+            "Haken links – Haken rechts" to "left hook,right hook", "Jab – rechter Aufwärtshaken – linker Haken" to "jab,right uppercut,left hook",
+            "Jab – Aufwärtshaken links" to "jab,left uppercut", "Left hook – Cross" to "left hook,cross", "Gancho derecho" to "right hook",
             "Konter · Winkel raus" to "counter,angle", "Jab · Slip · Cross" to "jab,slip,cross",
             "Slip · Cross – Haken" to "slip,cross,lead hook", "Jab – Aufwärtshaken" to "jab,uppercut",
             "Aufwärtshaken – Cross" to "lead uppercut,cross", "Haken · Pivot · Jab" to "lead hook,pivot,jab",
@@ -184,7 +190,7 @@ class ExerciseTextsTest {
 
     @Test fun uncertainNamesShowNoForeignSketchOrInstruction() {
         listOf("Zähne putzen", "Combate libre", "In die Hocke gehen", "Bizeps lösen", "Cross – Kick", "Jab – Cross – Ausweichen", "Jab · Clinch · Cross",
-            "Rechter Haken – Cross", "Jab – Körper – Kopf", "Block", "Pivot", "Trinken · bereit", "Trinken · wechseln", "Pause · wechseln",
+            "Haken – rechts – Haken", "Linker und rechter Haken", "Jab rechts", "Jab – Körper – Kopf", "Block", "Pivot", "Trinken · bereit", "Trinken · wechseln", "Pause · wechseln",
             "Ruhig ausatmen", "Locker in Bewegung", "Optional zügiger", "Locker zurück", "Cross Training", "Wall Push-ups", "Single Leg Glute Bridge", "Einbeiniges Wadenheben",
             "Kettlebell Rudern aufrecht", "Knieheben im Hang", "Split Squat", "Crosstraining", "Seitliches Beinheben",
             "Plank Jacks", "Rumänisches Kreuzheben", "Runden zählen", "Atmen · Pause").forEach { name ->

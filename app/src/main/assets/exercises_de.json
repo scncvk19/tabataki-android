@@ -227,7 +227,11 @@
     "easy shadow boxing": ["Easy shadow boxing", "Locker in die Luft boxen, Schläge frei wählen und in Bewegung bleiben."],
     "fast feet": ["Fast feet", "Auf den Fußballen schnelle kleine Schritte machen."],
     "arm swings": ["Arm swings", "Beide Arme locker vor und zurück schwingen lassen."],
-    "arm shake": ["Arm shake", "Die Arme hängen lassen und locker ausschütteln."]
+    "arm shake": ["Arm shake", "Die Arme hängen lassen und locker ausschütteln."],
+    "left hook": ["Boxing: left hook", "Mit gebeugtem linken Arm den Haken schlagen."],
+    "right hook": ["Boxing: right hook", "Mit gebeugtem rechten Arm den Haken schlagen."],
+    "left uppercut": ["Boxing: left uppercut", "Mit der linken Hand von unten nach oben schlagen."],
+    "right uppercut": ["Boxing: right uppercut", "Mit der rechten Hand von unten nach oben schlagen."]
   },
   "terms": {
     "ALL": "ALLE",

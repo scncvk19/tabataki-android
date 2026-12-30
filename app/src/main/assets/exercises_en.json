@@ -32,6 +32,10 @@
     "easy shadow boxing": ["Easy shadow boxing", "Box loosely in the air with punches of your choice and keep moving."],
     "fast feet": ["Fast feet", "Take quick small steps on the balls of your feet."],
     "arm swings": ["Arm swings", "Let both arms swing loosely forwards and backwards."],
-    "arm shake": ["Arm shake", "Let the arms hang and shake them out loosely."]
+    "arm shake": ["Arm shake", "Let the arms hang and shake them out loosely."],
+    "left hook": ["Boxing: left hook", "Hook with the left arm bent."],
+    "right hook": ["Boxing: right hook", "Hook with the right arm bent."],
+    "left uppercut": ["Boxing: left uppercut", "Punch upwards with the left hand."],
+    "right uppercut": ["Boxing: right uppercut", "Punch upwards with the right hand."]
   }
 }

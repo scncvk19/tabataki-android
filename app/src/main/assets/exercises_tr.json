@@ -227,7 +227,11 @@
     "easy shadow boxing": ["Easy shadow boxing", "Havaya rahatça, istediğin yumrukları at ve hareket halinde kal."],
     "fast feet": ["Fast feet", "Parmak uçlarında hızlı ve küçük adımlar at."],
     "arm swings": ["Arm swings", "Kollarını gevşekçe öne ve arkaya salla."],
-    "arm shake": ["Arm shake", "Kollarını sarkıt ve gevşekçe silkele."]
+    "arm shake": ["Arm shake", "Kollarını sarkıt ve gevşekçe silkele."],
+    "left hook": ["Boxing: left hook", "Bükülü sol kolunla kroşe at."],
+    "right hook": ["Boxing: right hook", "Bükülü sağ kolunla kroşe at."],
+    "left uppercut": ["Boxing: left uppercut", "Sol elinle aşağıdan yukarı vur."],
+    "right uppercut": ["Boxing: right uppercut", "Sağ elinle aşağıdan yukarı vur."]
   },
   "terms": {
     "ALL": "TÜMÜ",

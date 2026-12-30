@@ -227,7 +227,11 @@
     "easy shadow boxing": ["Easy shadow boxing", "Boxa a vuoto in scioltezza con colpi a tua scelta e resta in movimento."],
     "fast feet": ["Fast feet", "Fai passi piccoli e veloci sugli avampiedi."],
     "arm swings": ["Arm swings", "Lascia oscillare le braccia avanti e indietro."],
-    "arm shake": ["Arm shake", "Lascia pendere le braccia e scuotile con scioltezza."]
+    "arm shake": ["Arm shake", "Lascia pendere le braccia e scuotile con scioltezza."],
+    "left hook": ["Boxing: left hook", "Porta un gancio con il braccio sinistro piegato."],
+    "right hook": ["Boxing: right hook", "Porta un gancio con il braccio destro piegato."],
+    "left uppercut": ["Boxing: left uppercut", "Colpisci dal basso verso l'alto con la mano sinistra."],
+    "right uppercut": ["Boxing: right uppercut", "Colpisci dal basso verso l'alto con la mano destra."]
   },
   "terms": {
     "ALL": "TUTTI",

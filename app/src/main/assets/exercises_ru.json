@@ -227,7 +227,11 @@
     "easy shadow boxing": ["Easy shadow boxing", "Легко боксируйте по воздуху, выбирая удары, и продолжайте двигаться."],
     "fast feet": ["Fast feet", "Делайте быстрые мелкие шаги на носках."],
     "arm swings": ["Arm swings", "Свободно раскачивайте руки вперёд и назад."],
-    "arm shake": ["Arm shake", "Опустите руки и свободно встряхните ими."]
+    "arm shake": ["Arm shake", "Опустите руки и свободно встряхните ими."],
+    "left hook": ["Boxing: left hook", "Проведите хук согнутой левой рукой."],
+    "right hook": ["Boxing: right hook", "Проведите хук согнутой правой рукой."],
+    "left uppercut": ["Boxing: left uppercut", "Ударьте снизу вверх левой рукой."],
+    "right uppercut": ["Boxing: right uppercut", "Ударьте снизу вверх правой рукой."]
   },
   "terms": {
     "ALL": "ВСЕ",
