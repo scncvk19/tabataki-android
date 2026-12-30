@@ -117,7 +117,7 @@ Android-Cloud-Backups sowie die Übernahme von App-Daten über die von Android b
 
 - Ich kann den Bildschirm auch ohne GPS sperren oder die App wechseln. Ein Vordergrunddienst hält die CPU während der Einheit bis zu 90 Minuten wach. Manuelle Pause, Abbruch und Ende beenden den Dienst. Beim Fortsetzen startet er erneut. GPS bleibt freiwillig.
 - Falls Android den Dienst nicht starten kann, sehe ich einen Hinweis. Im Hintergrund pausiert das Training dann automatisch. Die Schutzpause bei Zeitlücken über zwei Sekunden bleibt bestehen. Wenn ich die App aus der Übersicht entferne, endet der Dienst.
-- Bei „Schulterblatt Liegestützen“ und „Schulterblattliegestütz“ zeigt mir die Skizze die Bewegung des oberen Rückens mit gestreckten Armen.
+- Bei „Schulterblatt Liegestützen“, „Schulterblätter Liegestütze“ und „Scapula Push-ups“ zeigt mir die Skizze die Bewegung des oberen Rückens mit gestreckten Armen.
 - ⬜ Auf dem Handy prüfe ich je zehn Minuten mit und ohne GPS bei gesperrtem Display gegen eine Stoppuhr. Ich prüfe auch Glocke, Ansage, manuelle Pause, Fortsetzen und Abbruch. Ohne GPS erwarte ich keine Standortabfrage und keine Distanz im Verlauf.
 
 ## Prüfstand für 1.1.1
@@ -246,7 +246,7 @@ Android cloud backups and app-data transfer through Android's backup and device-
 
 - I can lock the screen or switch apps even without GPS. A foreground service keeps the CPU awake for up to 90 minutes per uninterrupted session. Pausing manually, stopping or completing the workout stops the service. Resuming restarts it. GPS remains optional.
 - If Android cannot start the service, I see a warning and the timer pauses in the background. Gaps over two seconds still pause the timer. Removing the app from recent tasks stops the service.
-- The sketch for “Schulterblatt Liegestützen” and “Schulterblattliegestütz” shows the upper back moving with straight arms.
+- The sketch for “Scapula Push-ups”, “Scapular Push-up” and “Schulterblätter Liegestütze” shows the upper back moving with straight arms.
 - ⬜ On a phone I will compare ten minutes of locked-screen training against a stopwatch, once with GPS and once without. I will check bells, voice cues, pause, resume and stop. Without GPS I expect no location prompt and no recorded distance.
 
 ## Verification for 1.1.1

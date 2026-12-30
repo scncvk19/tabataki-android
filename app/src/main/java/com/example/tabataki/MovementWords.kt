@@ -40,7 +40,9 @@ private const val ONE_SIDE = "einbeinig|einarmig|single|one arm|one leg|one hand
     "tek bacak|tek kol|на одной|одной рук"
 private val oneSide = MovementRule(ONE_SIDE, "")
 private val oneSided = setOf("Pistol Squats", "Bulgarian Split Squats", "Dumbbell Rows")
-private val variation = MovementRule("$ONE_SIDE|wand|wall|jump|sprung|seitlich|side|lateral|reverse|rückwärts|umgekehrt|jack|jacks|tap|taps|" +
+// Keep a shorter catalog phrase such as "Push-ups" from hiding the scapular variant.
+private const val SCAPULA = "scapula|skapula|schulterblatt|schulterblätt"
+private val variation = MovementRule("$ONE_SIDE|$SCAPULA|wand|wall|jump|sprung|seitlich|side|lateral|reverse|rückwärts|umgekehrt|jack|jacks|tap|taps|" +
     "sumo|split|incline|decline|schräg|hang|hängend|hanging|kabel|cable|romanian|rumän|handstand|pike|klatsch|clapping", "")
 
 internal val mobilityRules = listOf(
@@ -86,8 +88,9 @@ internal val mobilityRules = listOf(
 
 internal val trainingRules = listOf(
     // Push-up variants
-    MovementRule("schulterblatt liegest|schulterblattliegest|schulterblatt liege stütz|scapular pushup|scapula push up",
-        "Scapular Push-ups", without = "wand|wall|tap|klatsch|pike"),
+    MovementRule("schulterblatt liegest|schulterblattliegest|schulterblatt liege stütz|schulterblätter liegest|" +
+        "scapula liegest|skapula liegest|scapula push up|scapular push up|scapula pushup|scapular pushup",
+        "Scapular Push-ups", without = "wand|wall|tap|klatsch|clapping|pike|handstand|incline|decline|schräg"),
     MovementRule("diamant liegest|diamond push|flexiones diamante|pompes diamant|elmas şınav|алмазн", "Diamond Push-ups"),
     MovementRule("pike push|pike liegest|flexiones en pica|pompes piqu|piegamenti pike|pike şınav", "Pike Push-ups"),
     MovementRule("handstand & ~liegest|handstand push|flexiones en pino|amuda şınav|отжимания в стойке", "Handstand Push-ups"),
@@ -97,7 +100,7 @@ internal val trainingRules = listOf(
     MovementRule("renegade|renegado|renégat", "Renegade Rows"),
     MovementRule("burpee|burpi|бёрпи|берпи", "Burpees"),
     MovementRule("~liegest|push up|pushup|press up|flexiones|lagartija|pompes|piegamenti|şınav|sinav|отжиман", "Push-ups",
-        without = "pike|handstand|klatsch|einarmig|one arm|wand|wall|schulterblatt|брусья|брусьях"),
+        without = "pike|handstand|klatsch|einarmig|one arm|wand|wall|$SCAPULA|брусья|брусьях"),
 
     // Core
     MovementRule("seitstütz|seitlicher unterarmstütz|seitlicher stütz|side plank|plancha lateral|planche latérale|gainage latéral|plank laterale|yan plank|боковая планка",

@@ -143,6 +143,21 @@ class ExerciseTextsTest {
         }
     }
 
+    @Test fun scapularVariantsAreNotMistakenForRegularPushUps() {
+        val key = "Scapular Push-ups"
+        for (name in listOf("Scapula Push-ups", "Scapular Push-up", "Scapula Pushups",
+            "Scapula Liegestütze", "Skapula-Liegestütze", "Schulterblätter Liegestütze",
+            "Schulterblätter-Liegestützen · 8x")) {
+            assertEquals(name, key, movementKey(name))
+            assertSame(name, movementFor(key), movementFor(name))
+            assertEquals(name, ExerciseTexts.guide(Language.DE, key), ExerciseTexts.guide(Language.DE, name))
+        }
+        assertEquals("Push-ups", movementKey("Push-ups · 8x"))
+        assertEquals("Scapular Wall Slides", movementKey("Scapular Wall Slides · 8x"))
+        assertNull(movementKey("Scapula Push-ups an der Wand"))
+        assertNull(movementKey("Schulterblätter Liegestütze einarmig"))
+    }
+
     @Test fun planNamesShowTheirOwnSketchAndInstruction() {
         plan.forEach { (name, key, instruction) ->
             assertEquals(name, key, movementKey(name))
