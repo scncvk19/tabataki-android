@@ -22,6 +22,7 @@ enum class TimerState { IDLE, PREPARE, WORK, REST, DONE }
 class TabataState(private val context: Application) : AndroidViewModel(context) {
     val plans = RoutineRepository(context, viewModelScope)
     val journal = TabatakiDatabase.getDatabase(context).trainingDao()
+    val exercises = TabatakiDatabase.getDatabase(context).exerciseDao().getAllExercises()
     val coach = Coach(context)
     var run by mutableStateOf<RunTracker?>(null)
         private set

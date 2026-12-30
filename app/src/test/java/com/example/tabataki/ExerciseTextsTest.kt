@@ -40,13 +40,14 @@ class ExerciseTextsTest {
         val stored = texts.library.getValue("Push-ups")
         Language.entries.forEach { lang ->
             texts.library.values.forEach {
-                assertEquals(it, ExerciseTexts.edited(lang, it, ExerciseTexts.localized(lang, it)))
-                assertEquals(it.category, ExerciseTexts.category(lang, it.category))
+                assertEquals(it, ExerciseTexts.edited(lang, it, ExerciseTexts.localized(lang, it).copy(category = it.category)))
+                assertEquals(it.category, ExerciseTexts.category(lang, ExerciseTexts.term(lang, it.category), listOf(it.category)))
             }
         }
         val shown = ExerciseTexts.localized(Language.DE, stored)
         assertEquals("Liegestütze", shown.name)
-        val changed = ExerciseTexts.edited(Language.DE, stored, shown.copy(description = "Langsam absenken", category = "Tennis"))
+        val changed = ExerciseTexts.edited(Language.DE, stored, shown.copy(description = "Langsam absenken",
+            category = ExerciseTexts.category(Language.DE, "Tennis", listOf("GYM"))))
         assertEquals(stored.copy(description = "Langsam absenken", category = "TENNIS"), changed)
         assertEquals("Langsam absenken", ExerciseTexts.localized(Language.FR, changed).description)
     }
@@ -76,24 +77,114 @@ class ExerciseTextsTest {
         }
     }
 
-    @Test fun planAndSelfMadeNamesFindTheirSketch() {
-        mapOf(
-            "Kniebeuge zügig hoch" to "Squats", "Hüftknick" to "hip hinge", "Rudern mit Hanteln" to "Dumbbell Rows",
-            "Ausfallschritt zurück" to "Reverse Lunges", "Liegestütz" to "Push-ups", "Becken heben" to "Glute Bridge",
-            "Vierfüßler diagonal" to "Bird-Dog", "Dead Bug" to "Dead Bugs", "Seitstütz links" to "side plank",
-            "Knieheben L/R" to "High Knees", "Jab · zügig zurück" to "jab", "Jab – Cross – Jab" to "jab",
-            "Joggen · 3 Minuten" to "jogging", "Locker joggen" to "jogging", "Laufen oder gehen" to "jogging",
-            "Locker ausgehen" to "walking", "Sentadillas lentas" to "Squats", "Pompes lentes" to "Push-ups",
-            "Squat lento" to "Squats", "Yavaş şınav" to "Push-ups", "İp atlama hızlı" to "Jump Rope",
-            "Медленные приседания" to "Squats", "Combate libre" to null, "Zähne putzen" to null
-        ).forEach { (name, key) ->
+    // Name in the plan, expected sketch and a part of the German instruction.
+    private val plan = listOf(
+        // Mobility
+        Triple("Hüftbeuger lösen L/R (je Seite)", "Lunge Stretch", "Hüfte vorschieben"),
+        Triple("Hüfte kreisen L/R", "standing hip circles", "Aufrecht stehen"),
+        Triple("Brustkorb drehen L/R", "Torso Twists", "Oberkörper"),
+        Triple("Arme an der Wand hoch", "Scapular Wall Slides", "an der Wand"),
+        Triple("Knie zur Wand L/R", "knee to wall", "Ferse bleibt am Boden"),
+        Triple("Waden mobil L/R", "Calf Stretch", "Ferse in den Boden"),
+        // Strength
+        Triple("Kniebeuge zügig hoch", "Squats", "Hüfte absenken"),
+        Triple("Hüftknick", "hip hinge", "nach hinten schieben"),
+        Triple("Rudern mit Hanteln", "Dumbbell Rows", "zur Hüfte ziehen"),
+        Triple("Seitheben mit Hanteln", "lateral raise", "Schulterhöhe"),
+        Triple("Ausfallschritt zurück", "Reverse Lunges", "nach hinten"),
+        Triple("Liegestütz", "Push-ups", "hochdrücken"),
+        Triple("Becken heben", "Glute Bridge", "Hüfte nach oben"),
+        Triple("Vierfüßler diagonal", "Bird-Dog", "Vierfüßlerstand"),
+        Triple("Dead Bug", "Dead Bugs", "ohne ins Hohlkreuz"),
+        Triple("Seitstütz links", "side plank", "Ellbogen unter der Schulter"),
+        // Boxing and running
+        Triple("Knieheben L/R", "High Knees", "Knie hochziehen"),
+        Triple("Seitsteps · Stopp", "side steps", "seitwärts"),
+        Triple("Jab · zügig zurück", "jab", "Führhand"),
+        Triple("Jab · Distanz halten", "jab", "Führhand"),
+        Triple("Doppeljab · zurück", "jab", "Führhand"),
+        Triple("Jab – Cross · raus", "jab-cross", "dann mit der Schlaghand"),
+        Triple("Jab – Cross – Jab", "jab-cross", "dann mit der Schlaghand"),
+        Triple("Cross – Haken hoch", "cross-hook", "den Haken setzen"),
+        Triple("Joggen · 3 Minuten", "jogging", "Locker laufen"),
+        Triple("Locker joggen", "jogging", "Locker laufen"),
+        Triple("Laufen oder gehen", "jogging", "Locker laufen"),
+        Triple("Locker ausgehen", "walking", "Tempo gehen")
+    )
+
+    @Test fun planNamesShowTheirOwnSketchAndInstruction() {
+        plan.forEach { (name, key, instruction) ->
             assertEquals(name, key, movementKey(name))
-            if (key != null) Language.entries.forEach { assertTrue(name, ExerciseTexts.guide(it, name).isNotBlank()) }
+            assertTrue(name, movementFor(name)!!.names.contains(key))
+            val guide = ExerciseTexts.guide(Language.DE, name)
+            assertTrue("$name: $guide", instruction in guide)
+            Language.entries.forEach {
+                assertEquals(name, texts.exercises.getValue(it).getValue(key).description, ExerciseTexts.guide(it, name))
+            }
         }
-        movementWords.forEach { (words, key) ->
-            assertNotNull(key, movementFor(key))
-            assertTrue(key, words.none { it.isBlank() })
+    }
+
+    @Test fun selfMadeNamesInOtherLanguagesFindTheirSketch() {
+        mapOf("Sentadillas lentas" to "Squats", "Pompes lentes" to "Push-ups", "Squat lento" to "Squats",
+            "Yavaş şınav" to "Push-ups", "İp atlama hızlı" to "Jump Rope", "Медленные приседания" to "Squats",
+            "Trizeps dehnen" to "Triceps Stretch", "Schnelle Sprungkniebeugen" to "Jump Squats",
+            "Breite Liegestütze langsam" to "Wide Grip Push-ups", "Frontkniebeugen mit Hanteln" to "Front Squat"
+        ).forEach { (name, key) -> assertEquals(name, key, movementKey(name)) }
+    }
+
+    @Test fun uncertainNamesShowNoForeignSketchOrInstruction() {
+        listOf("Zähne putzen", "Combate libre", "In die Hocke gehen", "Bizeps lösen", "Jab – Haken", "Cross – Kick",
+            "Kettlebell Rudern aufrecht", "Knieheben im Hang", "Split Squat", "Crosstraining", "Seitliches Beinheben",
+            "Plank Jacks", "Rumänisches Kreuzheben", "Runden zählen", "Atmen · Pause").forEach { name ->
+            assertNull(name, movementKey(name))
+            assertEquals(name, "", ExerciseTexts.guide(Language.DE, name))
         }
+    }
+
+    // The words are only needed for self-made names, but library names are a good check for wrong matches.
+    @Test fun wordsNeverContradictALibraryName() {
+        val wrong = texts.exercises.flatMap { (lang, own) ->
+            own.mapNotNull { (key, text) ->
+                val found = movementByWords(text.name + " · 3 x L/R")
+                if (found == null || found == key || (key to found) in similar) null else "$lang ${text.name}: $found"
+            }
+        }
+        assertEquals("", wrong.joinToString("\n"))
+        (mobilityRules + trainingRules).forEach { assertNotNull(it.movement, movementFor(it.movement)) }
+    }
+
+    private val similar = setOf(
+        "Hammer Curls" to "Bicep Curls", "Bridge Pose" to "Glute Bridge", "Hip Circles" to "standing hip circles")
+
+    @Test fun ownDescriptionAppearsInTheTimer() {
+        val stock = texts.library.getValue("Push-ups")
+        val mine = Exercise(9, "Rudern mit Hanteln", "GYM", "Mit 12 kg", "Rücken", true)
+        val list = listOf(stock.copy(description = "Knie am Boden"), mine)
+        assertEquals("Knie am Boden", ExerciseTexts.guide(Language.DE, "Liegestütze", list))
+        assertEquals("Mit 12 kg", ExerciseTexts.guide(Language.RU, "rudern mit hanteln", list))
+        // Without a unique exercise the text of the movement remains.
+        val twice = list + mine.copy(id = 10, description = "Anders")
+        assertTrue("zur Hüfte" in ExerciseTexts.guide(Language.DE, "Rudern mit Hanteln", twice))
+        assertEquals(ExerciseTexts.localized(Language.FR, stock).description,
+            ExerciseTexts.guide(Language.FR, "Push-ups", listOf(stock)))
+    }
+
+    @Test fun ownExercisesKeepTheirWordsAndCategory() {
+        val own = Exercise(7, "Jab", "RUMPF", "Alt", "Core", true)
+        Language.entries.forEach { lang ->
+            val shown = ExerciseTexts.localized(lang, own)
+            assertEquals(own, shown)
+            // The dialog hands over the stored category while the selection is unchanged.
+            val saved = ExerciseTexts.edited(lang, own, shown.copy(category = own.category, description = "Neu"))
+            assertEquals(own.copy(description = "Neu"), saved)
+            // The next import still recognizes the exercise by category and name.
+            val file = decodeBackup(Backup(emptyList(), listOf(own)).encode())
+            assertTrue(file.additions(emptyList(), listOf(saved)).exercises.isEmpty())
+            assertEquals(saved, ExerciseTexts.edited(Language.FR, saved, ExerciseTexts.localized(Language.FR, saved)))
+        }
+        // Typing the name of an own category keeps it, otherwise the built-in category is meant.
+        assertEquals("RUMPF", ExerciseTexts.category(Language.DE, "rumpf", listOf("CORE", "RUMPF")))
+        assertEquals("CORE", ExerciseTexts.category(Language.DE, "rumpf", listOf("CORE")))
     }
 
     @Test fun limbsStayConnectedInEveryPhase() {

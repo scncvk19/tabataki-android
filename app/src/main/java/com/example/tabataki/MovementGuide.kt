@@ -115,11 +115,8 @@ private fun parsePose(text: String): Pose {
 private val byName by lazy { movements.flatMap { m -> m.names.map { it.lowercase() to m } }.toMap() }
 
 // Exact catalog names in every language come first, then typical words of self-made exercises.
-internal fun movementKey(name: String): String? {
-    (ExerciseTexts.key(name) ?: name.trim()).let { if (it.lowercase() in byName) return it }
-    val text = " " + name.lowercase().replace("\u0307", "").replace(Regex("[^\\p{L}\\p{N}]+"), " ") + " "
-    return movementWords.firstOrNull { (words, _) -> words.any { it in text } }?.second
-}
+internal fun movementKey(name: String): String? =
+    (ExerciseTexts.key(name) ?: name.trim()).takeIf { it.lowercase() in byName } ?: movementByWords(name)
 
 internal fun movementFor(name: String): Movement? = movementKey(name)?.let { byName.getValue(it.lowercase()) }
 

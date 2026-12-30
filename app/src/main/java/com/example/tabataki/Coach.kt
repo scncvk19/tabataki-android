@@ -9,7 +9,7 @@ import java.util.Locale
 
 class Coach(context: Context) {
     private var engine: TextToSpeech? = null
-    private var pending: Pair<Language, String>? = null
+    private var pending: Triple<Language, String, Boolean>? = null
     private var ready = false
     var unavailable by mutableStateOf(false)
         private set
@@ -20,7 +20,7 @@ class Coach(context: Context) {
                 Handler(Looper.getMainLooper()).post {
                     ready = result == TextToSpeech.SUCCESS
                     unavailable = !ready
-                    pending?.let { say(it.first, it.second) }
+                    pending?.let { say(it.first, it.second, it.third) }
                 }
             }
         } catch (_: RuntimeException) {
@@ -30,7 +30,7 @@ class Coach(context: Context) {
 
     // The voice starts after the first strikes of the bell have faded.
     fun say(language: Language, text: String, afterBell: Boolean = false) {
-        pending = language to text
+        pending = Triple(language, text, afterBell)
         if (!ready) return
         unavailable = runCatching {
             val tts = engine ?: return

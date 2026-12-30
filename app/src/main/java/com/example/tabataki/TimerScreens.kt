@@ -40,6 +40,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -247,7 +248,8 @@ fun ActiveTimerScreen(tabataState: TabataState) {
                 Text("${index + 1} / ${list.size}   " + (list.getOrNull(index + 1)?.let {
                     lang.text("next") + ExerciseTexts.name(lang, it.name)
                 } ?: lang.text("last_exercise")), color = MaterialTheme.colorScheme.primary)
-                val guide = ExerciseTexts.guide(lang, tabataState.currentRoutineName)
+                val exercises by tabataState.exercises.collectAsState(initial = emptyList())
+                val guide = ExerciseTexts.guide(lang, tabataState.currentRoutineName, exercises)
                 MovementGuide(tabataState.currentRoutineName, guide)
                 Text(guide)
             }

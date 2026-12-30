@@ -199,7 +199,14 @@
     "hip hinge": ["Hip hinge", "Porta indietro i fianchi e tieni la schiena lunga."],
     "jogging": ["Jogging", "Corri a ritmo leggero e respira in modo regolare."],
     "walking": ["Camminata", "Cammina eretto a ritmo costante."],
-    "jab": ["Jab", "Distendi la mano avanti e torna subito in guardia."]
+    "jab": ["Jab", "Distendi la mano avanti e torna subito in guardia."],
+    "standing hip circles": ["Cerchi con il bacino in piedi", "In piedi, mani sui fianchi, ruota lentamente il bacino."],
+    "side steps": ["Passi laterali", "Spostati di lato con le ginocchia morbide e i piedi separati."],
+    "lateral raise": ["Alzate laterali", "Solleva le braccia quasi tese di lato fino alle spalle e abbassale lentamente."],
+    "cross": ["Cross", "Distendi la mano dietro, ruota l'anca e torna in guardia."],
+    "jab-cross": ["Jab e cross", "Colpisci dritto con la mano avanti, poi con quella dietro. Torna in guardia dopo ogni colpo."],
+    "cross-hook": ["Cross e gancio", "Colpisci dritto con la mano dietro, poi porta il gancio con il braccio avanti piegato. Torna in guardia."],
+    "knee to wall": ["Ginocchio al muro", "Metti il piede vicino al muro e porta il ginocchio verso di esso. Il tallone resta a terra."]
   },
   "terms": {
     "ALL": "TUTTI",

@@ -199,7 +199,14 @@
     "hip hinge": ["Charnière de hanche", "Poussez les hanches vers l'arrière et gardez le dos long."],
     "jogging": ["Footing", "Courez à un rythme facile et respirez régulièrement."],
     "walking": ["Marche", "Marchez bien droit à un rythme régulier."],
-    "jab": ["Jab", "Lancez la main avant et revenez aussitôt en garde."]
+    "jab": ["Jab", "Lancez la main avant et revenez aussitôt en garde."],
+    "standing hip circles": ["Cercles de hanches debout", "Debout, mains sur les hanches, faites lentement tourner le bassin."],
+    "side steps": ["Pas latéraux", "Déplacez-vous de côté, genoux souples, sans refermer les pieds."],
+    "lateral raise": ["Élévations latérales", "Levez les bras presque tendus sur les côtés jusqu'aux épaules, puis redescendez lentement."],
+    "cross": ["Cross", "Lancez la main arrière tout droit, tournez la hanche et revenez en garde."],
+    "jab-cross": ["Jab et cross", "Frappez droit avec la main avant, puis avec la main arrière. Revenez en garde après chaque coup."],
+    "cross-hook": ["Cross et crochet", "Frappez droit avec la main arrière, puis lancez un crochet du bras avant plié. Revenez en garde."],
+    "knee to wall": ["Genou au mur", "Placez le pied près du mur et amenez le genou vers lui. Le talon reste au sol."]
   },
   "terms": {
     "ALL": "TOUS",

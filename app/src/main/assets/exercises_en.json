@@ -4,6 +4,13 @@
     "hip hinge": ["Hip Hinge", "Push the hips back and keep the spine long."],
     "jogging": ["Jogging", "Run at an easy pace and keep breathing steadily."],
     "walking": ["Walking", "Walk upright at an even pace."],
-    "jab": ["Jab", "Extend the lead hand and return to guard at once."]
+    "jab": ["Jab", "Extend the lead hand and return to guard at once."],
+    "standing hip circles": ["Standing Hip Circles", "Stand with your hands on your hips and draw slow circles with the pelvis."],
+    "side steps": ["Side Steps", "Step sideways with soft knees and keep the feet apart."],
+    "lateral raise": ["Lateral Raises", "Raise nearly straight arms sideways to shoulder height and lower them slowly."],
+    "cross": ["Cross", "Drive the rear hand straight forward, turn the hip and return to guard."],
+    "jab-cross": ["Jab and Cross", "Punch straight with the lead hand, then with the rear hand. Return to guard after each punch."],
+    "cross-hook": ["Cross and Hook", "Punch straight with the rear hand, then hook with the lead arm bent. Return to guard."],
+    "knee to wall": ["Knee to Wall", "Place the foot just in front of the wall and bring the knee to it. The heel stays down."]
   }
 }

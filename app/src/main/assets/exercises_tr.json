@@ -199,7 +199,14 @@
     "hip hinge": ["Kalça menteşesi", "Kalçanı geri it ve sırtını uzun tut."],
     "jogging": ["Hafif koşu", "Rahat bir tempoda koş ve düzenli nefes al."],
     "walking": ["Yürüyüş", "Dik durarak düzenli bir tempoda yürü."],
-    "jab": ["Jab", "Öndeki elini düz uzat ve hemen gardına dön."]
+    "jab": ["Jab", "Öndeki elini düz uzat ve hemen gardına dön."],
+    "standing hip circles": ["Ayakta kalça çevirme", "Ayakta dur, ellerini beline koy ve leğen kemiğini yavaşça çevir."],
+    "side steps": ["Yana adımlar", "Dizlerin hafif bükülü yana adım at, ayaklarını tamamen birleştirme."],
+    "lateral raise": ["Yana kol kaldırma", "Neredeyse düz kollarını yanlardan omuz hizasına kaldır ve yavaşça indir."],
+    "cross": ["Cross", "Arkadaki elini düz uzat, kalçanı döndür ve gardına dön."],
+    "jab-cross": ["Jab ve cross", "Önce öndeki, sonra arkadaki elinle düz vur. Her yumruktan sonra gardına dön."],
+    "cross-hook": ["Cross ve kroşe", "Arka elinle düz vur, sonra bükülü ön kolunla kroşe at. Gardına dön."],
+    "knee to wall": ["Diz duvara", "Ayağını duvarın hemen önüne koy ve dizini duvara götür. Topuk yerde kalır."]
   },
   "terms": {
     "ALL": "TÜMÜ",

@@ -228,15 +228,14 @@ fun ExerciseCatalogScreen(
                     exerciseToEdit = null
                 },
                 onSave = { name, category, description, focus ->
-                    val newCat = ExerciseTexts.category(lang, category)
-                    val input = Exercise(name = name, category = newCat, description = description, focus = focus, isCustom = true)
+                    val input = Exercise(name = name, category = category, description = description, focus = focus, isCustom = true)
                     val stored = exerciseToEdit
                     coroutineScope.launch {
                         if (stored != null) repo.update(ExerciseTexts.edited(lang, stored, input)) else repo.insert(input)
                     }
                     showAddDialog = false
                     exerciseToEdit = null
-                    val idx = categories.indexOf(newCat)
+                    val idx = categories.indexOf(category)
                     if (idx >= 0) {
                         selectedCategoryIndex = idx
                     }
@@ -345,6 +344,8 @@ fun AddExerciseDialog(
     var name by remember { mutableStateOf(shown?.name ?: "") }
     var description by remember { mutableStateOf(shown?.description ?: "") }
     var focus by remember { mutableStateOf(shown?.focus ?: "") }
+    // Stored value of the category. It is null while a new name is being typed.
+    var categoryKey by remember { mutableStateOf<String?>(initialExercise?.category ?: existingCategories.firstOrNull() ?: "BODYWEIGHT") }
     var selectedCategory by remember { mutableStateOf(ExerciseTexts.term(lang, initialExercise?.category ?: existingCategories.firstOrNull() ?: "BODYWEIGHT")) }
     var categoryExpanded by remember { mutableStateOf(false) }
     fun str(key: String) = AppStrings.get(lang, key)
@@ -367,7 +368,7 @@ fun AddExerciseDialog(
                 Box {
                     OutlinedTextField(
                         value = selectedCategory,
-                        onValueChange = { selectedCategory = it.uppercase() },
+                        onValueChange = { selectedCategory = it.uppercase(); categoryKey = null },
                         label = { Text(str("cat_label")) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -386,6 +387,7 @@ fun AddExerciseDialog(
                             DropdownMenuItem(
                                 text = { Text(ExerciseTexts.term(lang, c), color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = { 
+                                    categoryKey = c
                                     selectedCategory = ExerciseTexts.term(lang, c)
                                     categoryExpanded = false 
                                 }
@@ -414,7 +416,8 @@ fun AddExerciseDialog(
         confirmButton = {
             Button(
                 onClick = { 
-                    if (name.isNotBlank()) onSave(name, selectedCategory, description, focus) 
+                    if (name.isNotBlank()) onSave(name,
+                        categoryKey ?: ExerciseTexts.category(lang, selectedCategory, existingCategories), description, focus) 
                 },
                 enabled = name.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)

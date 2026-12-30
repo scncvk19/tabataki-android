@@ -22,6 +22,13 @@ internal class ExerciseCatalogTexts(
         library.keys.forEach { put(it.normalized(), it) }
         exercises.values.forEach { texts -> texts.forEach { (key, text) -> putIfAbsent(text.name.normalized(), key) } }
     }
+
+    // Library names with at least two words in all languages, longest first, to recognize them inside other names.
+    // Hip circles are left out: the library shows them on all fours, a plan usually means the standing version.
+    val phrases: List<Pair<String, String>> = exercises.values
+        .flatMap { texts -> texts.map { (key, text) -> words(text.name) to key } }
+        .filter { (phrase, key) -> key in library && key != "Hip Circles" && phrase.trim().contains(' ') }
+        .distinct().sortedByDescending { it.first.length }
 }
 
 private fun String.normalized() = trim().lowercase()
@@ -72,47 +79,61 @@ internal object ExerciseTexts {
 
     fun key(name: String): String? = loaded?.keys?.get(name.normalized())
 
+    fun phrases() = loaded?.phrases.orEmpty()
+
     private fun text(lang: Language, key: String?) = key?.let { loaded?.exercises?.get(lang)?.get(it) }
 
-    fun name(lang: Language, name: String): String = text(lang, key(name))?.name ?: name
+    // Only names from the library are translated, other names in a plan stay as written.
+    fun name(lang: Language, name: String): String =
+        key(name)?.takeIf { it in loaded?.library.orEmpty() }?.let { text(lang, it) }?.name ?: name
 
-    // Short instruction for a routine: from its own library entry or from the matching movement.
-    fun guide(lang: Language, name: String): String =
-        text(lang, key(name) ?: movementKey(name))?.description.orEmpty()
+    // Short instruction for a routine. A description from the user's own library wins if exactly one exercise has
+    // this name. Otherwise, or without a stored exercise, the text of the matching movement is shown.
+    fun guide(lang: Language, name: String, exercises: List<Exercise> = emptyList()): String {
+        val key = key(name)
+        val named = exercises.filter { it.name.normalized() == name.normalized() }
+            .ifEmpty { exercises.filter { key != null && !it.isCustom && key(it.name) == key } }
+        return named.singleOrNull()?.let { localized(lang, it).description.trim().ifEmpty { null } }
+            ?: text(lang, key ?: movementKey(name))?.description.orEmpty()
+    }
 
     fun term(lang: Language, term: String): String {
         val terms = loaded?.terms?.get(lang) ?: return term
         return terms[term] ?: term.split(", ").joinToString(", ") { terms[it] ?: it }
     }
 
+    // Self-made exercises stay in the user's own words. Only the name of a built-in category is translated.
     fun localized(lang: Language, exercise: Exercise): Exercise {
-        val original = loaded?.library?.get(key(exercise.name)) ?: return exercise.copy(
-            category = term(lang, exercise.category), focus = term(lang, exercise.focus))
-        return exercise.copy(
+        val shown = exercise.copy(category = term(lang, exercise.category))
+        val original = loaded?.library?.get(key(exercise.name))
+        if (exercise.isCustom || original == null) return shown
+        return shown.copy(
             name = name(lang, exercise.name),
-            category = term(lang, exercise.category),
             description = if (exercise.description == original.description)
                 text(lang, original.name)?.description ?: exercise.description else exercise.description,
-            focus = term(lang, exercise.focus)
+            focus = if (exercise.focus == original.focus) term(lang, exercise.focus) else exercise.focus
         )
     }
 
     // Fields that were not edited keep their stored text, so they still follow the app language.
+    // The category in input is already the stored value, see category().
     fun edited(lang: Language, stored: Exercise, input: Exercise): Exercise {
         val shown = localized(lang, stored)
         return stored.copy(
             name = if (input.name == shown.name) stored.name else input.name,
-            category = category(lang, input.category),
+            category = input.category,
             description = if (input.description == shown.description) stored.description else input.description,
             focus = if (input.focus == shown.focus) stored.focus else input.focus
         )
     }
 
-    // Maps a displayed category back to the stored one and keeps new categories.
-    fun category(lang: Language, input: String): String {
+    // Stored value for a category that was typed in. Categories already in use win over translated built-in names.
+    fun category(lang: Language, input: String, existing: List<String>): String {
         fun plain(text: String) = text.trim().uppercase().replace('İ', 'I')
-        val categories = loaded?.library?.values?.map { it.category }?.distinct().orEmpty()
-        return categories.firstOrNull { plain(term(lang, it)) == plain(input) } ?: input.trim().uppercase()
+        val builtIn = loaded?.library?.values?.map { it.category }?.distinct().orEmpty()
+        return existing.firstOrNull { plain(it) == plain(input) }
+            ?: (existing + builtIn).firstOrNull { plain(term(lang, it)) == plain(input) }
+            ?: input.trim().uppercase()
     }
 
     fun matches(lang: Language, exercise: Exercise, query: String): Boolean {

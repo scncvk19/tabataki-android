@@ -199,7 +199,14 @@
     "hip hinge": ["Hüftknick", "Die Hüfte nach hinten schieben und den Rücken lang halten."],
     "jogging": ["Joggen", "Locker laufen und gleichmäßig atmen."],
     "walking": ["Gehen", "Aufrecht und in gleichmäßigem Tempo gehen."],
-    "jab": ["Jab", "Die Führhand gerade vorstoßen und sofort in die Deckung zurückziehen."]
+    "jab": ["Jab", "Die Führhand gerade vorstoßen und sofort in die Deckung zurückziehen."],
+    "standing hip circles": ["Hüfte kreisen im Stand", "Aufrecht stehen, die Hände an die Hüfte legen und das Becken langsam kreisen lassen."],
+    "side steps": ["Seitschritte", "Mit leicht gebeugten Knien seitwärts gehen, die Füße nicht ganz schließen."],
+    "lateral raise": ["Seitheben", "Die fast gestreckten Arme seitlich bis auf Schulterhöhe heben und langsam senken."],
+    "cross": ["Cross", "Die Schlaghand gerade vorstoßen, die Hüfte mitdrehen und in die Deckung zurückziehen."],
+    "jab-cross": ["Jab und Cross", "Erst mit der Führhand, dann mit der Schlaghand gerade schlagen. Nach jedem Schlag zurück in die Deckung."],
+    "cross-hook": ["Cross und Haken", "Mit der Schlaghand gerade schlagen, dann mit gebeugtem Führarm den Haken setzen. Zurück in die Deckung."],
+    "knee to wall": ["Knie zur Wand", "Den Fuß knapp vor die Wand stellen und das Knie zur Wand führen. Die Ferse bleibt am Boden."]
   },
   "terms": {
     "ALL": "ALLE",

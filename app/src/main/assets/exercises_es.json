@@ -199,7 +199,14 @@
     "hip hinge": ["Bisagra de cadera", "Lleva la cadera atrás y mantén la espalda larga."],
     "jogging": ["Trotar", "Corre a ritmo suave y respira de forma constante."],
     "walking": ["Caminar", "Camina erguido a un ritmo constante."],
-    "jab": ["Jab", "Extiende la mano adelantada y vuelve enseguida a la guardia."]
+    "jab": ["Jab", "Extiende la mano adelantada y vuelve enseguida a la guardia."],
+    "standing hip circles": ["Círculos de cadera de pie", "De pie, con las manos en la cadera, dibuja círculos lentos con la pelvis."],
+    "side steps": ["Pasos laterales", "Muévete de lado con las rodillas algo flexionadas y los pies separados."],
+    "lateral raise": ["Elevaciones laterales", "Sube los brazos casi rectos por los lados hasta los hombros y baja despacio."],
+    "cross": ["Cross", "Lanza recta la mano atrasada, gira la cadera y vuelve a la guardia."],
+    "jab-cross": ["Jab y cross", "Golpea recto con la mano adelantada y después con la atrasada. Vuelve a la guardia tras cada golpe."],
+    "cross-hook": ["Cross y gancho", "Golpea recto con la mano atrasada y lanza un gancho con el brazo adelantado flexionado. Vuelve a la guardia."],
+    "knee to wall": ["Rodilla a la pared", "Coloca el pie cerca de la pared y lleva la rodilla hacia ella. El talón queda en el suelo."]
   },
   "terms": {
     "ALL": "TODOS",
