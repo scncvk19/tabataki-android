@@ -6,9 +6,9 @@
 
 ## Media assets
 
-Tabataki currently contains no separately downloaded audio files. Android’s built-in `ToneGenerator` generates interval tones. Exercise announcements use an installed offline voice through Android’s `TextToSpeech` service. The APK does not include voice data.
+The bell sounds are bundled with the app. Exercise announcements use an installed offline voice through Android’s `TextToSpeech` service. The APK does not include voice data.
 
-The eleven exercise illustrations are drawn and animated in [MovementGuide.kt](app/src/main/java/com/example/tabataki/MovementGuide.kt) with Jetpack Compose. They require no external image downloads.
+I use Jetpack Compose to draw all 195 built-in exercises and recognized custom movements. [MovementCatalog.kt](app/src/main/java/com/example/tabataki/MovementCatalog.kt) defines the poses, [BoxingWords.kt](app/src/main/java/com/example/tabataki/BoxingWords.kt) identifies boxing sequences and [MovementGuide.kt](app/src/main/java/com/example/tabataki/MovementGuide.kt) animates the figures. No external images are downloaded.
 
 Before adding images, sounds, fonts or other media in the future, their source, creator, exact license and any required attribution must be documented here.
 
