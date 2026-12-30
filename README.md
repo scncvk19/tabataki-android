@@ -2,7 +2,7 @@
 
 **An Android interval timer for Tabata and HIIT workouts, with local training data and no account required.**
 
-[Download latest APK](https://github.com/scncvk19/tabataki-android/releases/latest) · [Issues](https://github.com/scncvk19/tabataki-android/issues) · [OWA Labs](https://www.owalab.tech/)
+[Latest release](https://github.com/scncvk19/tabataki-android/releases/latest) · [Issues](https://github.com/scncvk19/tabataki-android/issues) · [OWA Labs](https://www.owalab.tech/)
 
 <p><img src="https://www.owalab.tech/images/projects/tabataki/MainScreen.jpeg" alt="Tabataki – Startbildschirm und Intervall-Einstellungen" width="260"> <img src="https://www.owalab.tech/images/projects/tabataki/Tabata%20Timer.jpeg" alt="Tabataki – laufender Tabata-Timer" width="260"></p>
 
@@ -17,61 +17,50 @@
 
 Tabataki ist eine Android-App für Intervall- und Tabata-Training. Das Projekt wurde als Lern- und Praxisprojekt entwickelt und verbindet Kotlin, Jetpack Compose, lokale Datenspeicherung sowie automatisierte Tests und Releases über GitHub Actions.
 
-Die App befindet sich weiterhin in Entwicklung, ist aber bereits als signierte APK für Android verfügbar.
+Die App ist in Entwicklung. Neue Bedienelemente in 1.1.0 sind auf Deutsch und Englisch verfügbar.
 
-## Download
+## Download und Update
 
-**Bisheriger Release:** `v1.0.15`  
-**APK:** `Tabataki-1.0.15.apk`
+**[Tabataki-1.1.0.apk herunterladen](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.0/Tabataki-1.1.0.apk)** · [Release 1.1.0](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.0) · Android 7.0 oder neuer
 
-- [Aktuellen Release öffnen](https://github.com/scncvk19/tabataki-android/releases/latest)
-- [Tabataki-1.0.15.apk direkt herunterladen](https://github.com/scncvk19/tabataki-android/releases/download/v1.0.15/Tabataki-1.0.15.apk)
-
-**SHA-256:**
+SHA-256 der signierten APK
 
 ```text
-f4e17894427e1be314f029ca92ed1a76e5f9b4f3a74914c2fb10932ddf12e388
+01a6b740089ea858aa5d69e277a7a75580a2ed65cdffa53f8e8a138a6577e907
 ```
 
-> Tabataki wird derzeit außerhalb des Google Play Stores über GitHub Releases verteilt. Je nach Android- und Play-Protect-Einstellungen kann die Installation einer APK aus externen Quellen eine zusätzliche Bestätigung erfordern.
+Die APK kommt direkt von GitHub Releases. Android kann vor der Installation eine Bestätigung verlangen.
 
-Wenn bereits eine ältere Tabataki-Version installiert ist, die mit demselben Release-Schlüssel signiert wurde, kann die neue APK normalerweise direkt als Update installiert werden. Vor einer Deinstallation empfiehlt sich ein manueller JSON-Export der eigenen Trainingsdaten.
+### Von 1.0.15 auf 1.1.0 wechseln
 
-## Funktionen
+1. **Vor dem Update** öffne ich in 1.0.15 **Routinen → Zahnrad → Export Backup (JSON)**. Ich öffne die gesicherte Datei und prüfe, ob unter `days` meine Trainingstage und unter `routines` die passenden Übungen stehen.
+2. Ich installiere die signierte APK über die vorhandene App. Bei einer Fehlermeldung lasse ich die alte App installiert und behalte die Sicherung.
+3. Ich prüfe meine Tage und eigenen Übungen. Falls etwas fehlt, wähle ich **Routinen → Zahnrad → JSON ergänzen**. Bei einem Lesefehler kann ich über **Originaldaten sichern** die gespeicherte Tagesliste als Rohtext exportieren.
 
-- konfigurierbarer Intervall-Timer
-- Arbeits-, Pausen- und Rundeneinstellungen
-- Trainingstage und Routinen
-- integrierter Übungskatalog
-- eigene Übungen und Kategorien
-- lokale Speicherung ohne Benutzerkonto
-- Import und Export von Trainingsdaten als JSON
-- akustische Signale bei Phasenwechseln
-- mehrsprachige Benutzeroberfläche
-- dunkles, trainingsorientiertes Design
-- eigenes Tabataki-App-Icon
+**Tabataki Preview** hat einen eigenen Datenbereich. Meine dort erfassten Einheiten übernehme ich per JSON-Export aus der Preview und Import in die reguläre App. Die Sicherung bewahre ich privat auf, da sie ab 1.1.0 auch meinen Verlauf enthält.
 
-## Trainingsplan ab 1.1.0
+## Training mit 1.1.0
 
-1. Beim ersten Start kann ich die Einführung überspringen und direkt über **Trainingsplan öffnen** meine JSON-Datei wählen. Ein neuer Plan lädt dann die erste offene Einheit. Bei vorhandenen Tagen nutze ich das Zahnrad → **JSON ergänzen**. Alte Tageslisten funktionieren weiterhin. Gleiche Tages- oder Sitzungs-IDs und gleiche Übungsnamen innerhalb einer Kategorie werden übersprungen. Der Export enthält auch den persönlichen Verlauf. Ich bewahre die Datei privat auf.
-2. Auf der Startseite lädt **Weiter mit** die nächste Einheit. Vollständige Wochen mit genau je einem Tag wie `W01 A`, `W01 B` und `W01 C` zählen bis Woche 12. Ich kann Tage wiederholen. Erst das Timerende zählt. Das Löschen des letzten Abschlusses eines Tages öffnet ihn wieder.
-3. Ich starte mit **Ansage** und bei Bedarf **GPS für diesen Lauf**. Die Skizzen zu ausgewählten Bewegungen sehe ich im Timer und im Katalog. Beim Hybrid-Lauf zählt der Abschnitt ab Joggen bzw. Laufen bis einschließlich „Locker ausgehen“, sonst die ganze Einheit. Intervallpausen zählen mit, manuelle Pausen nicht. Für die Pace sind mindestens 100 m nötig. Empfangslücken können den Wert verfälschen.
-4. Im **Verlauf** sehe ich die letzten fünf Laufwerte und kann die Wiederholungen im ersten Kniebeugensatz ergänzen. Die Reihenfolge geht von alt nach neu. Die Einträge darunter sind nach Datum absteigend sortiert.
+| Funktion | So nutze ich sie |
+| --- | --- |
+| Timer | Ich stelle Arbeitszeit, Pause und Runden ein oder lade einen Trainingstag. Signaltöne markieren die Phasen. |
+| Trainingsplan | Beim ersten Start wähle ich **Trainingsplan öffnen** und meine JSON-Datei. **Weiter mit** lädt später die nächste offene Einheit. |
+| Wochenwechsel | Für jede Woche von 1 bis 12 verwende ich genau drei befüllte Tage, etwa `W01 A`, `W01 B` und `W01 C`. Nur ein vollständig abgelaufener Timer zählt. Wiederholungen und Ruhetage ersetzen keine offene Einheit. |
+| Übungen und Ansagen | Ich kann eigene Übungen anlegen und für elf Bewegungen animierte Skizzen im Timer oder Katalog ansehen. **Ansage** nennt die nächste Übung im Countdown, wenn eine passende Offline-Stimme installiert ist. |
+| Lauftracking | Ich aktiviere **GPS für diesen Lauf** und erlaube den genauen Standort. Im Hybridplan zählt der erkannte Laufblock bis einschließlich „Locker ausgehen“, sonst die gesamte Einheit. Die App berechnet die Pace ab 100 m. Empfangslücken können den Wert verfälschen. |
+| Verlauf | Ich vergleiche die letzten fünf Laufwerte und kann die Wiederholungen im ersten Kniebeugensatz ergänzen. Die Trends laufen von alt nach neu. Die Liste beginnt mit der neuesten Einheit. Lösche ich den letzten Abschluss eines Tages, wird er im Plan wieder offen. |
 
-### Aufgaben für 1.1.0
+### Displaysperre und Pausen
 
-- ✅ Ich habe die sechs Funktionen und Bewegungsskizzen implementiert. Die neuen Bedienelemente verwenden Deutsch oder Englisch. Vor dem Speichern begrenze ich die kompakte Tagesliste auf 1,5 MB.
-- ✅ Ich habe Tests für Wochenwechsel, Import, GPS-Filter und Pace ergänzt.
-- ✅ Ich habe die beiden Einwände aus [Review #11](https://github.com/scncvk19/tabataki-android/pull/11#pullrequestreview-6563403254) bearbeitet und Tests für Zeitlücken und alte JSON-Daten ergänzt.
-- ⬜ Erneute unabhängige Prüfung und Praxistest von Upgrade, Offline-Stimme, GPS bei Displaysperre und Berechtigungsentzug stehen aus.
+- **Ohne aktiven GPS-Dienst** pausiert das Training beim Sperren des Displays oder beim Wechsel in den Hintergrund. Ich setze es von Hand fort.
+- **Mit GPS** hält die App die CPU auch beim Aufwärmen bis zu 90 Minuten am Stück wach. Pause, Abbruch und Ende geben die Sperre frei.
+- Bei einer Lücke von mehr als zwei Sekunden zwischen Timeraufrufen pausiert das Training automatisch. Die fehlenden Sekunden werden nicht nachgeholt. Geplante Intervallpausen zählen zur Messzeit, manuelle und automatische Unterbrechungen bleiben außen vor.
 
-Wenn die App ohne aktiven GPS-Dienst in den Hintergrund wechselt, pausiert mein Training. Mit GPS hält die App die CPU auch beim Aufwärmen bis zu 90 Minuten am Stück wach. Bei Pause, Abbruch oder Ende gibt sie die Sperre frei. Liegen mehr als zwei Sekunden zwischen Timeraufrufen, pausiert die Einheit. Ich setze sie bewusst fort. Die Lücke zählt weder für die Trainingszeit noch für die Pace.
+### Import und Datensicherung
 
-Beim Einlesen der Tagesliste aus 1.0.15 wandelt die App Zahlen in Textform um, ergänzt fehlende Übungslisten und leere Namen und vergibt für doppelte IDs stabile Ersatzwerte. Die Originaldaten bleiben erhalten. Bei einem Lesefehler kann ich unter **Routinen → Originaldaten sichern** die gespeicherte Tagesliste als Rohtext exportieren. Neue Importe bleiben streng geprüft.
+Beim Ergänzen haben vorhandene Daten Vorrang. Die App erkennt Tage und Verlaufseinträge an ihrer ID, Übungen an Kategorie und Name. Die kompakte Tagesliste darf bis zu 1,5 MB groß sein. Der Import prüft die Datei vor dem Speichern.
 
-Für Tests nutze ich das separate Paket **Tabataki Preview** aus der Android-CI. Es hat einen eigenen Datenbereich und kann parallel zur Release-App installiert werden. Eine neue Preview kann einen anderen Debug-Schlüssel haben. Ich sichere meine Daten vor dem Entfernen der Preview.
-
-Beim ersten Speichern übernimmt Room die Tage aus den bisherigen Einstellungen. Die Migration 2 → 3 ergänzt Plan und Verlauf ohne Löschen der Übungen. Vor einem Update exportiere ich die Daten. Bei Problemen nutze ich einen Korrekturbuild mit höherer Versionsnummer. Ein Downgrade auf die ältere Datenbankversion ist kein sicherer Rückweg.
+Beim Einlesen der alten Tagesliste aus 1.0.15 kann die App Zahlen in Textform, fehlende Übungslisten, leere Namen und doppelte IDs verarbeiten. Beim ersten Speichern übernimmt Room die Tage aus den bisherigen Einstellungen. Die Migration von Datenbankversion 2 auf 3 erhält die Übungstabelle. Bei Problemen bleibe ich bei der gesicherten Datei und einem Korrekturbuild mit höherer Versionsnummer. Ein Downgrade kann die Daten unzugänglich machen.
 
 ## Technik
 
@@ -112,17 +101,17 @@ Neue Releases werden automatisiert erstellt und mit dem hinterlegten Release-Sch
 
 ## Datenschutz
 
-Ich nutze den Timer ohne Konto und ohne Standortfreigabe. Ausschließlich für GPS kann ich pro Lauf den genauen Standort erlauben. Die App misst dann über einen Android-Vordergrunddienst, auch bei gesperrtem Bildschirm. Ab Android 13 kann die Benachrichtigung in der Leiste fehlen. Sie speichert Strecke und Messdauer, keine Koordinaten. Für Ansagen nutzt sie eine installierte Offline-Stimme der Android-Sprachausgabe.
+Ich nutze den Timer ohne Konto und ohne Standortfreigabe. Ausschließlich für GPS kann ich pro Lauf den genauen Standort erlauben. Die App misst dann über einen Android-Vordergrunddienst, auch bei gesperrtem Bildschirm. Ab Android 13 kann die Benachrichtigung in der Leiste fehlen. Die App speichert die zurückgelegte Distanz und die Messdauer. Die Koordinaten werden verworfen. Für Ansagen nutzt sie eine installierte Offline-Stimme der Android-Sprachausgabe.
 
 Trainingsdaten und Einstellungen werden lokal auf dem Gerät gespeichert. Tabataki verwendet derzeit keinen eigenen Backend-Server für diese Daten und überträgt sie nicht an einen eigenen Online-Dienst.
 
 Android-Cloud-Backups sowie die Übernahme von App-Daten über die von Android bereitgestellten Backup- und Geräteübertragungsmechanismen sind bewusst deaktiviert bzw. ausgeschlossen. Für eine bewusste Sicherung steht der manuelle JSON-Export zur Verfügung.
 
-## Projektstatus
+## Prüfstand für 1.1.0
 
-**In Entwicklung.**
-
-Die App ist als installierbare Android-APK verfügbar. Releases sollten derzeit weiterhin als Entwicklungs- und Testversionen betrachtet werden.
+- ✅ [Build und Tests](https://github.com/scncvk19/tabataki-android/actions/runs/52796036118) mit 17 Unit-Tests, Android Lint und kompiliertem Android-Testpaket. Der [Release-Build](https://github.com/scncvk19/tabataki-android/actions/runs/52800533593) hat die signierte APK bereitgestellt.
+- ✅ Die [unabhängige Nachprüfung](https://github.com/scncvk19/tabataki-android/pull/11#pullrequestreview-6563704205) bestätigt die beiden Korrekturen für Timerlücken und alte Trainingspläne. Die Tests liefen unter simuliertem Android 14 mit Robolectric.
+- ⬜ Auf einem echten Gerät stehen das Update mit vorhandenen Daten, zehn Minuten mit GPS bei gesperrtem Display im Vergleich zur Stoppuhr, eine bekannte Strecke mit Pause und die Ansage im Flugmodus aus.
 
 ## Feedback
 
@@ -144,45 +133,50 @@ Weitere Informationen stehen in [COPYRIGHT.md](COPYRIGHT.md). Abhängigkeiten vo
 
 Tabataki is an Android app for interval and Tabata training. It was created as a learning and hands-on development project combining Kotlin, Jetpack Compose, local data storage, and automated testing and releases with GitHub Actions.
 
-The app is still under development, but a signed Android APK is already available.
+The app is under development. The new controls in 1.1.0 are available in German and English.
 
-## Download
+## Download and update
 
-**Previous release:** `v1.0.15`  
-**APK:** `Tabataki-1.0.15.apk`
+**[Download Tabataki-1.1.0.apk](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.0/Tabataki-1.1.0.apk)** · [Release 1.1.0](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.0) · Android 7.0 or later
 
-- [Open the latest release](https://github.com/scncvk19/tabataki-android/releases/latest)
-- [Download Tabataki-1.0.15.apk directly](https://github.com/scncvk19/tabataki-android/releases/download/v1.0.15/Tabataki-1.0.15.apk)
-
-**SHA-256:**
+SHA-256 of the signed APK
 
 ```text
-f4e17894427e1be314f029ca92ed1a76e5f9b4f3a74914c2fb10932ddf12e388
+01a6b740089ea858aa5d69e277a7a75580a2ed65cdffa53f8e8a138a6577e907
 ```
 
-> Tabataki is currently distributed outside the Google Play Store through GitHub Releases. Depending on Android and Play Protect settings, installing an APK from an external source may require additional confirmation.
+GitHub Releases distributes the APK directly. Android may ask for confirmation before installation.
 
-If an older Tabataki version signed with the same release key is already installed, the new APK can normally be installed directly as an update. Before uninstalling the app, exporting personal training data as JSON is recommended.
+### Updating from 1.0.15
 
-## Features
+1. **Before updating**, I open **Routines → gear icon → Export Backup (JSON)** in 1.0.15. I open the saved file and check that `days` contains my training days and each `routines` list contains the expected exercises.
+2. I install the signed APK over the existing app. If installation fails, I keep the old app and the backup.
+3. I check my days and custom exercises. To add missing entries, I use **Routines → gear icon → Add from JSON**. If the stored day list cannot be read, **Save original data** exports the raw text.
 
-- configurable interval timer
-- work, rest, and round settings
-- workout days and routines
-- built-in exercise catalog
-- custom exercises and categories
-- local storage without a user account
-- JSON import and export of training data
-- audio signals when training phases change
-- multilingual user interface
-- dark, training-focused design
-- custom Tabataki app icon
+**Tabataki Preview** stores data separately. I can export a JSON backup from Preview and import it into the regular app. I keep this file private because backups from 1.1.0 onward include workout history.
 
-## Training plan from 1.1.0
+## Training with 1.1.0
 
-Open a JSON plan under Routines. Import adds missing days and history by ID and exercises by category and name. Exports include private history. Complete A/B/C weeks (W01 through W12) advance after completed sessions. History compares recent runs and optional first-set squat counts. Enable voice and per-run GPS on the timer screen. Selected exercises include animated guides.
+| Feature | How I use it |
+| --- | --- |
+| Timer | I set work time, rest and rounds or load a training day. Tones mark phase changes. |
+| Training plan | I select **Open plan** on first launch and choose my JSON file. **Next** loads the next outstanding session. |
+| Weekly progression | Each week from 1 to 12 uses three non-empty days such as `W01 A`, `W01 B` and `W01 C`. Only a completed timer counts. Repeats and rest days do not fill other slots. |
+| Exercises and voice | I can add custom exercises and view eleven animated movements in the timer or library. **Voice** announces the next exercise during the countdown if a matching offline voice is installed. |
+| Running | I select **GPS for this run** and allow precise location. In the hybrid plan, the detected running block ends after “Locker ausgehen”. Otherwise the entire workout is measured. Pace is calculated from 100 m. Reception gaps can affect the result. |
+| History | I can compare the last five runs and record first-set squat counts. Trends run from oldest to newest. Sessions are listed newest first. Deleting the last completion of a day reopens it in the plan. |
 
-Without an active GPS service the timer pauses in the background. During GPS workouts a partial wake lock keeps the CPU awake for up to 90 minutes at a time. Gaps over two seconds pause the timer until manual resume. Old stored day lists are normalized separately from new imports. If loading fails, use **Routines → Save original data** to export the raw day list.
+### Screen lock and pauses
+
+- **Without an active GPS service**, the timer pauses when I lock the screen or switch to another app. I resume manually.
+- **With GPS**, the app keeps the CPU awake for up to 90 minutes at a time, including warm-up. Pausing, stopping or completing the workout releases the lock.
+- A gap of more than two seconds between timer ticks pauses the workout automatically. Missed seconds are discarded. Scheduled interval rests count towards measured time. Manual and automatic pauses do not.
+
+### Import and backup
+
+Existing data takes priority. The app matches days and sessions by ID and exercises by category and name. The compact day list is limited to 1.5 MB. Files are validated before saving.
+
+When reading stored days from 1.0.15, the app handles numbers saved as text, missing routine lists, blank names and duplicate IDs. Room takes over the old day list on first save. Database migration 2 to 3 preserves the exercise table. If there is a problem, I keep my backup and use a corrective build with a higher version code. A downgrade may make data inaccessible.
 
 ## Technology
 
@@ -229,11 +223,11 @@ Training data and settings are stored locally on the device. Tabataki currently 
 
 Android cloud backups and app-data transfer through Android's backup and device-transfer mechanisms are intentionally disabled or excluded. A manual JSON export is available for deliberate backups.
 
-## Project status
+## Verification for 1.1.0
 
-**In development.**
-
-The app is available as an installable Android APK. Releases should currently still be considered development and testing versions.
+- ✅ [Build and checks](https://github.com/scncvk19/tabataki-android/actions/runs/52796036118) covered 17 unit tests, Android Lint and compilation of the Android test APK. The [release workflow](https://github.com/scncvk19/tabataki-android/actions/runs/52800533593) produced the signed APK.
+- ✅ The [independent follow-up review](https://github.com/scncvk19/tabataki-android/pull/11#pullrequestreview-6563704205) verified the fixes for timer gaps and legacy plans on simulated Android 14 using Robolectric.
+- ⬜ Physical device checks are pending for the upgrade with existing data, ten minutes of GPS timing with a locked screen against a stopwatch, a known route with a pause and voice cues in airplane mode.
 
 ## Feedback
 
