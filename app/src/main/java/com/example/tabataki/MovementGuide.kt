@@ -115,10 +115,17 @@ private fun parsePose(text: String): Pose {
 private val byName by lazy { movements.flatMap { m -> m.names.map { it.lowercase() to m } }.toMap() }
 
 // Exact catalog names in every language come first, then typical words of self-made exercises.
+// Single boxing actions such as "block" are only used inside a combination.
 internal fun movementKey(name: String): String? =
-    (ExerciseTexts.key(name) ?: name.trim()).takeIf { it.lowercase() in byName } ?: movementByWords(name)
+    (ExerciseTexts.key(name) ?: name.trim()).takeIf {
+        it.lowercase() in byName && it.lowercase() !in boxingMovements && it.lowercase() != "guard"
+    } ?: movementByWords(name)
 
-internal fun movementFor(name: String): Movement? = movementKey(name)?.let { byName.getValue(it.lowercase()) }
+internal fun movementFor(name: String): Movement? = movementKey(name)?.let { key ->
+    byName[key.lowercase()] ?: key.split(STEP).map { byName.getValue(it) }.let { steps ->
+        Movement(listOf(key), steps.flatMap { it.poses }, emptyList())
+    }
+}
 
 @Composable
 fun MovementGuide(name: String, description: String) {

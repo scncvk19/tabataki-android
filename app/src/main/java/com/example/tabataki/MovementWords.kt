@@ -26,8 +26,7 @@ internal fun words(name: String) =
 
 internal fun movementByWords(name: String): String? {
     val text = words(name)
-    val punches = punches(text)
-    if (PUNCH_JAB in punches || PUNCH_CROSS in punches) return combinations[punches]
+    boxingActions(text)?.let { return it.joinToString(STEP).ifEmpty { null } }
     // A variation such as "Breite Liegestütze langsam" is more precise than a single word.
     // "Wall Push-ups" and similar variations without an own sketch must not show the plain exercise.
     ExerciseTexts.phrases().firstOrNull { (phrase, _) -> phrase in text && !variation.matches(text.replace(phrase, "  ")) }
@@ -44,47 +43,11 @@ private val oneSided = setOf("Pistol Squats", "Bulgarian Split Squats", "Dumbbel
 private val variation = MovementRule("$ONE_SIDE|wand|wall|jump|sprung|seitlich|side|lateral|reverse|rückwärts|umgekehrt|jack|jacks|tap|taps|" +
     "sumo|split|incline|decline|schräg|hang|hängend|hanging|kabel|cable|romanian|rumän|handstand|pike|klatsch|clapping", "")
 
-private const val PUNCH_JAB = "jab"
-private const val PUNCH_CROSS = "cross"
-
-// Punches in the order of the name. Other actions are kept as "other", so that a sketch never shortens a combination.
-private fun punches(text: String): List<String> {
-    val words = text.trim().split(" ")
-    return words.flatMapIndexed { i, word ->
-        when {
-            word == "doppeljab" -> listOf(PUNCH_JAB, PUNCH_JAB)
-            word == "jab" || word == "jabs" || word == "джеб" ->
-                if (words.getOrNull(i - 1) in doubles) listOf(PUNCH_JAB, PUNCH_JAB) else listOf(PUNCH_JAB)
-            word == "cross" || word == "кросс" -> listOf(PUNCH_CROSS)
-            hookWords.any(word::startsWith) -> listOf("hook")
-            word in rollWords -> listOf("roll")
-            otherActions.any { it in word } -> listOf("other")
-            else -> emptyList()
-        }
-    }
-}
-
-private val doubles = setOf("double", "doppel", "doppelter", "doble", "doppio", "çift", "двойной")
-private val hookWords = listOf("haken", "hook", "gancho", "crochet", "gancio", "kroşe", "хук")
-private val rollWords = setOf("roll", "rolle", "rollen", "abrollen", "ролл")
-private val otherActions = listOf("haken", "uppercut", "aufwärts", "aparkat", "апперкот", "montante", "kick", "tritt", "knie", "knee", "ellbogen", "elbow",
-    "slip", "duck", "weave", "ausweich", "meid", "pendel", "abtauch", "esquiv", "schivat", "уклон", "ныр",
-    "trainer", "training", "body", "fit", "country", "over", "crunch", "legged")
-
-private val combinations = mapOf(
-    listOf("jab") to "jab",
-    listOf("jab", "jab") to "double jab",
-    listOf("cross") to "cross",
-    listOf("jab", "cross") to "jab-cross",
-    listOf("jab", "jab", "cross") to "double jab-cross",
-    listOf("jab", "cross", "jab") to "jab-cross-jab",
-    listOf("cross", "hook") to "cross-hook",
-    listOf("hook", "cross") to "hook-cross",
-    listOf("roll", "hook", "cross") to "roll-hook-cross"
-)
-internal val punchMovements get() = combinations.values
-
 internal val mobilityRules = listOf(
+    MovementRule("arme mitschwing|arme schwing|armschwing|arm swing|balanceo de brazos|balancer les bras|oscillazioni delle braccia|kol salla|махи руками", "arm swings"),
+    MovementRule("arme ausschüttel|arme locker ausschüttel|arme schüttel|shake out|sacudir los brazos|secouer les bras|scuotere le braccia|kolları silkele|" +
+        "встряхивание рук", "arm shake"),
+    MovementRule("schnelle füße|schnelle füsse|fast feet|quick feet|pies rápidos|pieds rapides|piedi veloci|hızlı ayak|быстрые ноги", "fast feet"),
     MovementRule("schultern kreis|schulter kreis|schulterkreis|shoulder circle|shoulder roll|círculos de hombro|cercles d épaule|cerchi con le spalle|" +
         "omuz çevir|круги плечами|вращения плечами", "shoulder circles"),
     MovementRule("kopf & dreh|kopfdreh|head turn|giros de cabeza|rotations de la tête|rotazioni della testa|baş çevir|повороты головы", "head turns"),
@@ -203,7 +166,9 @@ internal val trainingRules = listOf(
     MovementRule("dips |dip |fondos|отжимания на брусьях", "Dips"),
     MovementRule("farmer|koffertragen|paseo del granjero|marche du fermier|camminata del contadino|çiftçi", "Farmer's Walk"),
 
-    // Boxing and kicks. Punches are handled in punches().
+    // Boxing and kicks. Combinations are read in BoxingWords.kt.
+    MovementRule("fußarbeit|fussarbeit|footwork|juego de pies|jeu de jambes|lavoro di gambe|ayak çalışması|работа ног", "boxing footwork"),
+    MovementRule("schatten locker|lockeres schattenbox|schattenboxen locker|easy shadow|freie kombi|freie saubere kombi|freie technik", "easy shadow boxing"),
     MovementRule("schattenbox|shadow box|boxeo de sombra|boxe à vide|boxe a vuoto|gölge boks|бой с тенью", "Shadow Boxing (Cardio)"),
     MovementRule("boxsack|sandsack|heavy bag|golpes al saco|frappe au sac|colpi al sacco|kum torba", "Heavy Bag Combos"),
     MovementRule("roundhouse|patada circular|patadas circulares|coup de pied circulaire|calci circolari|dairesel tekme|круговые удары ног", "Roundhouse Kicks"),

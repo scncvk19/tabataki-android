@@ -83,6 +83,13 @@ internal object ExerciseTexts {
 
     private fun text(lang: Language, key: String?) = key?.let { loaded?.exercises?.get(lang)?.get(it) }
 
+    // The instruction of a boxing combination names every action in order and ends in the guard.
+    private fun instruction(lang: Language, key: String?): String {
+        val steps = key?.split(STEP).orEmpty()
+        val all = if (steps.any { it in boxingMovements }) steps + "guard" else steps
+        return all.mapNotNull { text(lang, it)?.description }.joinToString(" ")
+    }
+
     // Only names from the library are translated, other names in a plan stay as written. That includes the name of
     // a self-made exercise that equals a library name in some language.
     fun name(lang: Language, name: String, exercises: List<Exercise> = emptyList()): String =
@@ -100,7 +107,7 @@ internal object ExerciseTexts {
         val named = exercises.filter { it.name.normalized() == name.normalized() }
             .ifEmpty { exercises.filter { key != null && !it.isCustom && key(it.name) == key } }
         return named.singleOrNull()?.let { localized(lang, it).description.trim().ifEmpty { null } }
-            ?: text(lang, key ?: movementKey(name))?.description.orEmpty()
+            ?: instruction(lang, key ?: movementKey(name))
     }
 
     fun term(lang: Language, term: String): String {

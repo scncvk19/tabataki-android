@@ -73,7 +73,9 @@ class ExerciseTextsTest {
         assertEquals(exact.size, exact.distinctBy { it.lowercase() }.size)
         texts.library.keys.forEach { assertTrue(it, it in exact) }
         texts.exercises.forEach { (lang, own) ->
-            own.forEach { (key, text) -> assertSame("$lang $key", movementFor(key), movementFor(text.name)) }
+            own.filterKeys { it !in boxingMovements }.forEach { (key, text) ->
+                assertSame("$lang $key", movementFor(key), movementFor(text.name))
+            }
         }
     }
 
@@ -106,15 +108,13 @@ class ExerciseTextsTest {
         // Boxing and running
         Triple("Knieheben L/R", "High Knees", "Knie hochziehen"),
         Triple("Seitsteps · Stopp", "side steps", "seitwärts"),
-        Triple("Jab · zügig zurück", "jab", "Führhand"),
-        Triple("Jab · Distanz halten", "jab", "Führhand"),
-        Triple("Doppeljab · zurück", "double jab", "Zweimal"),
-        Triple("Doppeljab · Cross", "double jab-cross", "dann einmal mit der Schlaghand"),
-        Triple("Haken – Cross", "hook-cross", "dann mit der Schlaghand"),
-        Triple("Roll · Haken – Cross", "roll-hook-cross", "abrollen"),
-        Triple("Jab – Cross · raus", "jab-cross", "dann mit der Schlaghand"),
-        Triple("Jab – Cross – Jab", "jab-cross-jab", "noch einmal Führhand"),
-        Triple("Cross – Haken hoch", "cross-hook", "den Haken setzen"),
+        Triple("Arme mitschwingen", "arm swings", "schwingen lassen"),
+        Triple("Arme ausschütteln", "arm shake", "ausschütteln"),
+        Triple("Schnelle Füße", "fast feet", "kleine Schritte"),
+        Triple("Schatten · Fußarbeit", "boxing footwork", "ohne die Füße zu kreuzen"),
+        Triple("Schatten · locker", "easy shadow boxing", "Schläge frei wählen"),
+        Triple("Freie Technik locker", "easy shadow boxing", "Schläge frei wählen"),
+        Triple("Freie saubere Kombis", "easy shadow boxing", "Schläge frei wählen"),
         Triple("Joggen · 3 Minuten", "jogging", "Locker laufen"),
         Triple("Locker joggen", "jogging", "Locker laufen"),
         Triple("Laufen oder gehen", "jogging", "Locker laufen"),
@@ -133,6 +133,47 @@ class ExerciseTextsTest {
         }
     }
 
+    // The sketch goes through all actions in the order of the name, the instruction as well.
+    @Test fun boxingCombinationsKeepEveryActionInOrder() {
+        val sentence = mapOf(
+            "jab" to "Mit der Führhand gerade schlagen.", "cross" to "Mit der Schlaghand gerade schlagen.",
+            "lead hook" to "Mit gebeugtem Führarm den Haken schlagen.", "uppercut" to "Mit der Schlaghand von unten nach oben schlagen.",
+            "lead uppercut" to "Mit der Führhand von unten nach oben schlagen.", "slip" to "Mit dem Oberkörper leicht zur Seite ausweichen.",
+            "roll" to "In den Knien unter dem Schlag abrollen.", "pivot" to "Auf dem vorderen Fußballen drehen und das hintere Bein mitnehmen.",
+            "block" to "Beide Hände eng am Kopf halten und den Schlag blocken.", "feint" to "Einen Schlag nur andeuten.",
+            "angle" to "Mit einem Schritt seitlich aus der Linie gehen.", "counter" to "Mit einem Schlag deiner Wahl kontern.",
+            "low jab" to "In die Knie gehen und mit der Führhand gerade zum Körper schlagen.",
+            "low cross" to "In die Knie gehen und mit der Schlaghand gerade zum Körper schlagen.",
+            "body shot" to "In die Knie gehen und zum Körper schlagen.", "head shot" to "Zum Kopf schlagen.")
+        assertEquals(boxingMovements, sentence.keys)
+        mapOf(
+            "Jab" to "jab", "Jab · zügig zurück" to "jab", "Jab · Distanz halten" to "jab",
+            "Doppeljab · zurück" to "jab,jab", "Doppeljab · Cross" to "jab,jab,cross", "Double Jab" to "jab,jab",
+            "Jab – Cross · raus" to "jab,cross", "Cross – Jab" to "cross,jab", "Jab – Cross – Jab" to "jab,cross,jab",
+            "Cross – Haken hoch" to "cross,lead hook", "Haken – Cross" to "lead hook,cross", "Jab – Haken" to "jab,lead hook",
+            "Roll · Haken – Cross" to "roll,lead hook,cross", "Haken – Cross – Haken" to "lead hook,cross,lead hook",
+            "Jab · Pivot · Jab" to "jab,pivot,jab", "Jab · Block · Cross" to "jab,block,cross", "Finte · Jab – Cross" to "feint,jab,cross",
+            "Jab – Cross · Pivot" to "jab,cross,pivot", "Pivot · Cross – Haken" to "pivot,cross,lead hook",
+            "Doppeljab · Pivot" to "jab,jab,pivot", "Jab – Cross · Winkel" to "jab,cross,angle",
+            "Jab tief · Jab hoch" to "low jab,jab", "Jab hoch · Cross tief" to "jab,low cross",
+            "Konter · Winkel raus" to "counter,angle", "Jab · Slip · Cross" to "jab,slip,cross",
+            "Slip · Cross – Haken" to "slip,cross,lead hook", "Jab – Aufwärtshaken" to "jab,uppercut",
+            "Aufwärtshaken – Cross" to "lead uppercut,cross", "Haken · Pivot · Jab" to "lead hook,pivot,jab",
+            "Jab · Roll · Haken" to "jab,roll,lead hook", "Cross · Slip · Cross" to "cross,slip,cross",
+            "Jab · Slip · Konter" to "jab,slip,counter", "Körper – Kopf · raus" to "body shot,head shot"
+        ).forEach { (name, list) ->
+            val actions = list.split(",")
+            assertEquals(name, actions.joinToString(" + "), movementKey(name))
+            assertEquals(name, actions.flatMap { step -> movements.first { step in it.names }.poses }.map { it.values }, movementFor(name)!!.poses.map { it.values })
+            assertEquals(name, actions.joinToString(" ") { sentence.getValue(it) } + " Zurück in die Deckung.",
+                ExerciseTexts.guide(Language.DE, name))
+            Language.entries.forEach { assertTrue("$it $name", ExerciseTexts.guide(it, name).isNotEmpty()) }
+        }
+        // The user's own description still wins.
+        val own = Exercise(9, "Jab · Pivot · Jab", "BOXEN", "Meine Anleitung", "", true)
+        assertEquals("Meine Anleitung", ExerciseTexts.guide(Language.EN, own.name, listOf(own)))
+    }
+
     @Test fun selfMadeNamesInOtherLanguagesFindTheirSketch() {
         mapOf("Sentadillas lentas" to "Squats", "Pompes lentes" to "Push-ups", "Squat lento" to "Squats",
             "Yavaş şınav" to "Push-ups", "İp atlama hızlı" to "Jump Rope", "Медленные приседания" to "Squats",
@@ -142,8 +183,9 @@ class ExerciseTextsTest {
     }
 
     @Test fun uncertainNamesShowNoForeignSketchOrInstruction() {
-        listOf("Zähne putzen", "Combate libre", "In die Hocke gehen", "Bizeps lösen", "Jab – Haken", "Cross – Kick", "Cross – Jab", "Jab – Cross – Ausweichen",
-            "Haken – Cross – Haken", "Aufwärtshaken – Cross", "Cross Training", "Wall Push-ups", "Single Leg Glute Bridge", "Einbeiniges Wadenheben",
+        listOf("Zähne putzen", "Combate libre", "In die Hocke gehen", "Bizeps lösen", "Cross – Kick", "Jab – Cross – Ausweichen", "Jab · Clinch · Cross",
+            "Rechter Haken – Cross", "Jab – Körper – Kopf", "Block", "Pivot", "Trinken · bereit", "Trinken · wechseln", "Pause · wechseln",
+            "Ruhig ausatmen", "Locker in Bewegung", "Optional zügiger", "Locker zurück", "Cross Training", "Wall Push-ups", "Single Leg Glute Bridge", "Einbeiniges Wadenheben",
             "Kettlebell Rudern aufrecht", "Knieheben im Hang", "Split Squat", "Crosstraining", "Seitliches Beinheben",
             "Plank Jacks", "Rumänisches Kreuzheben", "Runden zählen", "Atmen · Pause").forEach { name ->
             assertNull(name, movementKey(name))
@@ -161,7 +203,7 @@ class ExerciseTextsTest {
         }
         assertEquals("", wrong.joinToString("\n"))
         (mobilityRules + trainingRules).forEach { assertNotNull(it.movement, movementFor(it.movement)) }
-        punchMovements.forEach { assertNotNull(it, movementFor(it)) }
+        boxingMovements.forEach { action -> assertTrue(action, movements.any { action in it.names }) }
     }
 
     private val similar = setOf(
