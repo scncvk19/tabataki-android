@@ -40,6 +40,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,7 +123,7 @@ fun SettingsScreen(tabataState: TabataState) {
         Spacer(modifier = Modifier.height(8.dp))
         Text(str("timer"), fontSize = 36.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
         if (tabataState.currentState == TimerState.DONE) {
-            Text(lang.word("Training beendet · siehe Verlauf", "Workout complete · see History"))
+            Text(lang.text("done"))
         }
         PlanShortcut(tabataState)
         CoachControls(tabataState)
@@ -155,8 +156,8 @@ fun SettingsScreen(tabataState: TabataState) {
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("${index + 1}. ${routine.name}", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                                Text("${routine.work}s / ${routine.rest}s", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${index + 1}. ${ExerciseTexts.name(lang, routine.name, tabataState.exercises)}", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                                Text("${routine.work} ${str("unit_s")} / ${routine.rest} ${str("unit_s")}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -180,7 +181,7 @@ fun SettingsScreen(tabataState: TabataState) {
                     context.startActivity(
                         Intent.createChooser(
                             Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/scncvk19/tabataki-android/issues")),
-                            "Feedback"
+                            str("feedback")
                         )
                     )
                 }
@@ -211,7 +212,7 @@ fun ActiveTimerScreen(tabataState: TabataState) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(tabataState.currentRoutineName.ifEmpty { " " }, fontSize = 25.sp, color = textColor, fontWeight = FontWeight.Black)
+            Text(tabataState.displayName.ifEmpty { " " }, fontSize = 25.sp, color = textColor, fontWeight = FontWeight.Black)
             Spacer(modifier = Modifier.height(16.dp))
             Text("${str("round")} ${tabataState.currentRound} / ${tabataState.currentTotalRounds}", fontSize = 24.sp, color = textColor, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(16.dp))
@@ -224,9 +225,9 @@ fun ActiveTimerScreen(tabataState: TabataState) {
             )
             tabataState.run?.let { run ->
                 Text(when {
-                    run.unavailable -> lang.word("GPS nicht verfügbar", "GPS unavailable")
-                    run.measuring && run.meters == 0f -> lang.word("GPS · warte auf Strecke", "GPS · waiting for distance")
-                    else -> distance(run.meters)
+                    run.unavailable -> lang.text("gps_unavailable")
+                    run.measuring && run.meters == 0f -> lang.text("gps_waiting")
+                    else -> distance(run.meters, lang)
                 }, color = textColor)
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -245,9 +246,11 @@ fun ActiveTimerScreen(tabataState: TabataState) {
                 val index = tabataState.currentRoutineIndex
                 val list = tabataState.activePlaylist
                 Text("${index + 1} / ${list.size}   " + (list.getOrNull(index + 1)?.let {
-                    lang.word("Danach · ", "Next · ") + it.name
-                } ?: lang.word("Letzte Übung", "Last exercise")), color = MaterialTheme.colorScheme.primary)
-                MovementGuide(tabataState.currentRoutineName, lang)
+                    lang.text("next") + ExerciseTexts.name(lang, it.name, tabataState.exercises)
+                } ?: lang.text("last_exercise")), color = MaterialTheme.colorScheme.primary)
+                val guide = ExerciseTexts.guide(lang, tabataState.currentRoutineName, tabataState.exercises)
+                MovementGuide(tabataState.currentRoutineName, guide)
+                Text(guide)
             }
         }
     }

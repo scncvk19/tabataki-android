@@ -10,8 +10,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import android.media.AudioManager
-import android.media.ToneGenerator
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +22,8 @@ enum class TimerState { IDLE, PREPARE, WORK, REST, DONE }
 class TabataState(private val context: Application) : AndroidViewModel(context) {
     val plans = RoutineRepository(context, viewModelScope)
     val journal = TabatakiDatabase.getDatabase(context).trainingDao()
+    var exercises by mutableStateOf<kotlin.collections.List<Exercise>>(emptyList())
+        private set
     val coach = Coach(context)
     var run by mutableStateOf<RunTracker?>(null)
         private set
@@ -86,16 +86,22 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     val currentTotalRounds: Int get() = if (isManualMode) manualTotalRounds else activePlaylist.getOrNull(currentRoutineIndex)?.rounds ?: 8
     val currentRoutineName: String get() = if (isManualMode) AppStrings.get(appLang, "custom") else activePlaylist.getOrNull(currentRoutineIndex)?.name ?: " "
 
-    private val toneGenerator: ToneGenerator? = try {
-        ToneGenerator(AudioManager.STREAM_MUSIC, 100)
-    } catch (_: RuntimeException) {
-        null
+    // Shown and spoken name. Plans keep the stored name.
+    val displayName: String get() = if (isManualMode) currentRoutineName else ExerciseTexts.name(appLang, currentRoutineName, exercises)
+
+    private val bell = Bell(context)
+
+    init {
+        viewModelScope.launch { ExerciseTexts.load(context) }
+        viewModelScope.launch {
+            TabatakiDatabase.getDatabase(context).exerciseDao().getAllExercises().collect { exercises = it }
+        }
     }
 
     override fun onCleared() {
         run?.let { RunService.finish(context, it) }
         coach.close()
-        toneGenerator?.release()
+        bell.close()
     }
 
     fun applyPlaylist(day: WorkoutDay) {
@@ -160,12 +166,13 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     }
 
     private fun onPhase() {
+        val afterBell = bell.ringing
         run?.updateState(running = !isPaused, inRunBlock = isManualMode || currentRoutineIndex in runRange)
         if (isPaused || !speech || isManualMode) return
-        if (currentState == TimerState.PREPARE) coach.say(appLang, currentRoutineName)
+        if (currentState == TimerState.PREPARE) coach.say(appLang, displayName, afterBell)
         if (currentRoutineName.startsWith("Joggen ·")) {
-            if (currentState == TimerState.REST) coach.say(appLang, "Gehen")
-            if (currentState == TimerState.WORK) coach.say(appLang, "Joggen")
+            if (currentState == TimerState.REST) coach.say(appLang, appLang.text("say_walk"), afterBell)
+            if (currentState == TimerState.WORK) coach.say(appLang, appLang.text("say_run"), afterBell)
         }
     }
 
@@ -212,18 +219,18 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         run?.tick()
         if (timeLeft > 0) {
             if (timeLeft in 1..3) {
-                toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 200)
+                bell.countdown()
             }
             timeLeft -= 1
         } else {
             when (currentState) {
                 TimerState.PREPARE -> {
-                    playOpeningBell()
+                    bell.startWork()
                     currentState = TimerState.WORK
                     timeLeft = currentWorkTime
                 }
                 TimerState.WORK -> {
-                    playFinishBell()
+                    bell.endWork()
                     if (currentRound < currentTotalRounds) {
                         currentState = TimerState.REST
                         timeLeft = currentRestTime
@@ -239,7 +246,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
                     }
                 }
                 TimerState.REST -> {
-                    playOpeningBell()
+                    bell.startWork()
                     currentRound += 1
                     currentState = TimerState.WORK
                     timeLeft = currentWorkTime
@@ -248,13 +255,5 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
             }
             if (currentState != TimerState.DONE) onPhase()
         }
-    }
-
-    private fun playOpeningBell() {
-        toneGenerator?.startTone(ToneGenerator.TONE_PROP_PROMPT, 500)
-    }
-
-    private fun playFinishBell() {
-        toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 800)
     }
 }

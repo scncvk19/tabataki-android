@@ -84,10 +84,10 @@ fun rememberPlanImport(
                 }
                 repo.importFromJson(json)
             }.onSuccess {
-                message(lang.word("Neue Einträge · ", "New entries · ") + it.added)
+                message(lang.text("imported") + it.added)
                 it.next?.let(afterImport)
             }
-                .onFailure { message(lang.word("Import fehlgeschlagen. Bitte Datei prüfen.", "Import failed. Check file.")) }
+                .onFailure { message(lang.text("import_failed")) }
         }
     }
 }
@@ -128,8 +128,8 @@ fun RoutinesScreen(
                 withContext(Dispatchers.IO) {
                     checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(json) }
                 }
-            }.onSuccess { message(lang.word("Sicherung gespeichert", "Backup saved")) }
-                .onFailure { message(lang.word("Export fehlgeschlagen", "Export failed")) }
+            }.onSuccess { message(lang.text("backup_saved")) }
+                .onFailure { message(lang.text("export_failed")) }
         }
     }
 
@@ -138,13 +138,12 @@ fun RoutinesScreen(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (failed) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(lang.word("Speicherfehler. Du kannst die zuletzt gespeicherte Tagesliste unverändert sichern.",
-                        "Storage error. You can save the last stored day list without changes."))
+                    Text(lang.text("storage_error"))
                     Button(onClick = { exportLauncher.launch("tabataki_original.json") }) {
-                        Text(lang.word("Originaldaten sichern", "Save original data"))
+                        Text(lang.text("save_original"))
                     }
                 }
-            } else Text(lang.word("Lade Trainingsplan …", "Loading plan …"))
+            } else Text(lang.text("loading_plan"))
         }
         return
     }
@@ -174,7 +173,7 @@ fun RoutinesScreen(
                         dayDialog = true
                     },
                     containerColor = MaterialTheme.colorScheme.primaryContainer
-                ) { Icon(Icons.Default.Add, contentDescription = "Add day") }
+                ) { Icon(Icons.Default.Add, contentDescription = str("new_day")) }
             }
         ) { innerPadding ->
             Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
@@ -187,15 +186,15 @@ fun RoutinesScreen(
                     var backupMenu by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { backupMenu = true }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Backup")
+                            Icon(Icons.Default.Settings, contentDescription = str("backup"))
                         }
                         DropdownMenu(expanded = backupMenu, onDismissRequest = { backupMenu = false }) {
                             DropdownMenuItem(
-                                text = { Text("Export Backup (JSON)") },
+                                text = { Text(str("backup_export")) },
                                 onClick = { backupMenu = false; exportLauncher.launch("tabataki_backup.json") }
                             )
                             DropdownMenuItem(
-                                text = { Text(lang.word("JSON ergänzen", "Add from JSON")) },
+                                text = { Text(lang.text("backup_import")) },
                                 onClick = { backupMenu = false; importLauncher.launch("application/json") }
                             )
                         }
@@ -207,7 +206,7 @@ fun RoutinesScreen(
                         verticalArrangement = Arrangement.Center) {
                         Text(str("no_days"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Button(onClick = { importLauncher.launch("application/json") }) {
-                            Text(lang.word("Trainingsplan öffnen", "Open plan"))
+                            Text(lang.text("open_plan"))
                         }
                     }
                 } else {
@@ -269,7 +268,7 @@ fun RoutinesScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 navigationIcon = {
                     IconButton(onClick = { selectedDay = null }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str("back"))
                     }
                 }
             )
@@ -278,7 +277,7 @@ fun RoutinesScreen(
             FloatingActionButton(
                 onClick = { showAddChoice = true },
                 containerColor = MaterialTheme.colorScheme.primaryContainer
-            ) { Icon(Icons.Default.Add, contentDescription = "Add routine") }
+            ) { Icon(Icons.Default.Add, contentDescription = str("add_exercise")) }
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
@@ -299,6 +298,8 @@ fun RoutinesScreen(
                     items(day.routines, key = { it.id }) { routine ->
                         RoutineCard(
                             routine = routine,
+                            lang = lang,
+                            exercises = tabataState.exercises,
                             onEdit = {
                                 editingRoutine = routine
                                 suggestedExercise = null
@@ -326,7 +327,7 @@ fun RoutinesScreen(
     if (showAddChoice) {
         AlertDialog(
             onDismissRequest = { showAddChoice = false },
-            title = { Text(if (lang == Language.DE) "Übung hinzufügen" else "Add Exercise") },
+            title = { Text(str("add_exercise")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(
@@ -336,7 +337,7 @@ fun RoutinesScreen(
                             showCatalog = true
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (lang == Language.DE) "Aus Bibliothek wählen" else "Choose from Library") }
+                    ) { Text(str("from_library")) }
                     OutlinedButton(
                         onClick = {
                             showAddChoice = false
@@ -345,7 +346,7 @@ fun RoutinesScreen(
                             routineDialog = true
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (lang == Language.DE) "Schnelle eigene Übung" else "Quick Custom Exercise") }
+                    ) { Text(str("quick_exercise")) }
                 }
             },
             confirmButton = {},
@@ -358,6 +359,7 @@ fun RoutinesScreen(
             initialRoutine = editingRoutine,
             suggestedExercise = suggestedExercise,
             lang = lang,
+            exercises = tabataState.exercises,
             onDismiss = { routineDialog = false },
             onSave = { name, work, rest, rounds ->
                 val current = repo.getDays()
@@ -405,18 +407,18 @@ fun DayCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text("${day.routines.size} ${AppStrings.get(lang, "exercises_linked")}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
-            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFFE57373)) }
+            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = lang.text("edit")) }
+            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = lang.text("delete"), tint = Color(0xFFE57373)) }
             Spacer(modifier = Modifier.width(4.dp))
             IconButton(enabled = day.routines.isNotEmpty(), onClick = onPlay, modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50))) {
-                Icon(Icons.Default.PlayArrow, contentDescription = "Play")
+                Icon(Icons.Default.PlayArrow, contentDescription = lang.text("start_day"))
             }
         }
     }
 }
 
 @Composable
-fun RoutineCard(routine: Routine, onEdit: () -> Unit, onDelete: () -> Unit) {
+fun RoutineCard(routine: Routine, lang: Language, exercises: List<Exercise>, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -424,11 +426,13 @@ fun RoutineCard(routine: Routine, onEdit: () -> Unit, onDelete: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(routine.name, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Work: ${routine.work}s | Rest: ${routine.rest}s | Rounds: ${routine.rounds}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(ExerciseTexts.name(lang, routine.name, exercises), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                val seconds = "\u00A0" + lang.text("unit_s")
+                Text("${lang.text("work")}: ${routine.work}$seconds | ${lang.text("rest")}: ${routine.rest}$seconds | " +
+                    "${lang.text("rounds")}: ${routine.rounds}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
-            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFFE57373)) }
+            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = lang.text("edit")) }
+            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = lang.text("delete"), tint = Color(0xFFE57373)) }
         }
     }
 }
@@ -438,10 +442,13 @@ fun AddRoutineDialog(
     initialRoutine: Routine?,
     suggestedExercise: Exercise?,
     lang: Language,
+    exercises: List<Exercise>,
     onDismiss: () -> Unit,
     onSave: (String, Int, Int, Int) -> Unit
 ) {
-    var name by remember(initialRoutine?.id, suggestedExercise?.id) { mutableStateOf(initialRoutine?.name ?: suggestedExercise?.name.orEmpty()) }
+    val storedName = initialRoutine?.name ?: suggestedExercise?.name
+    val shownName = ExerciseTexts.name(lang, storedName.orEmpty(), exercises)
+    var name by remember(initialRoutine?.id, suggestedExercise?.id) { mutableStateOf(shownName) }
     var work by remember(initialRoutine?.id) { mutableIntStateOf(initialRoutine?.work ?: 20) }
     var rest by remember(initialRoutine?.id) { mutableIntStateOf(initialRoutine?.rest ?: 10) }
     var rounds by remember(initialRoutine?.id) { mutableIntStateOf(initialRoutine?.rounds ?: 8) }
@@ -462,7 +469,7 @@ fun AddRoutineDialog(
                 NumberSelector(AppStrings.get(lang, "rounds"), rounds) { rounds = it }
             }
         },
-        confirmButton = { Button(onClick = { onSave(name, work, rest, rounds) }) { Text(AppStrings.get(lang, "save")) } },
+        confirmButton = { Button(onClick = { onSave(ExerciseTexts.planName(lang, name, storedName, exercises), work, rest, rounds) }) { Text(AppStrings.get(lang, "save")) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(AppStrings.get(lang, "cancel")) } }
     )
 }

@@ -18,6 +18,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,7 +69,7 @@ fun ExerciseCatalogScreen(
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str("back"), tint = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -82,7 +84,7 @@ fun ExerciseCatalogScreen(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Exercise")
+                Icon(Icons.Default.Add, contentDescription = str("add_exercise"))
             }
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -95,7 +97,7 @@ fun ExerciseCatalogScreen(
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(str("search_ph")) },
                     singleLine = true,
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = str("search")) },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant
@@ -108,7 +110,7 @@ fun ExerciseCatalogScreen(
                         onClick = { showDelCat = true },
                         modifier = Modifier.background(MaterialTheme.colorScheme.errorContainer, androidx.compose.foundation.shape.CircleShape)
                     ) {
-                        Icon(androidx.compose.material.icons.Icons.Default.Clear, contentDescription = "Delete Category", tint = MaterialTheme.colorScheme.onErrorContainer)
+                        Icon(androidx.compose.material.icons.Icons.Default.Clear, contentDescription = str("delete_category"), tint = MaterialTheme.colorScheme.onErrorContainer)
                     }
                     if (showDelCat) {
                         AlertDialog(
@@ -121,11 +123,11 @@ fun ExerciseCatalogScreen(
                                     showDelCat = false
                                     coroutineScope.launch { repo.deleteByCategory(selectedCategory) }
                                 }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
-                                    Text("Delete", color = MaterialTheme.colorScheme.onError)
+                                    Text(str("delete"), color = MaterialTheme.colorScheme.onError)
                                 }
                             },
                             dismissButton = {
-                                TextButton(onClick = { showDelCat = false }) { Text("Cancel", color = MaterialTheme.colorScheme.primary) }
+                                TextButton(onClick = { showDelCat = false }) { Text(str("cancel"), color = MaterialTheme.colorScheme.primary) }
                             }
                         )
                     }
@@ -144,7 +146,7 @@ fun ExerciseCatalogScreen(
                         onClick = { selectedCategoryIndex = index },
                         text = {
                             Text(
-                                text = category.uppercase().ifEmpty { " " },
+                                text = ExerciseTexts.term(lang, category).ifEmpty { " " },
                                 color = if (selectedCategoryIndex == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = if (selectedCategoryIndex == index) FontWeight.Bold else FontWeight.Normal
                             )
@@ -182,7 +184,7 @@ fun ExerciseCatalogScreen(
                 val currentPageCat = categories.getOrNull(page) ?: " "
                 val currentFiltered = allExercises.filter { 
                     (currentPageCat == "ALL" || it.category == currentPageCat) && 
-                    (it.name.contains(searchQuery, ignoreCase = true) || it.focus.contains(searchQuery, ignoreCase = true))
+                    ExerciseTexts.matches(lang, it, searchQuery)
                 }
 
                 if (currentFiltered.isEmpty()) {
@@ -219,24 +221,21 @@ fun ExerciseCatalogScreen(
         if (showAddDialog) {
             AddExerciseDialog(
                 lang = lang,
-                existingCategories = categories,
+                existingCategories = categories - "ALL",
                 initialExercise = exerciseToEdit,
                 onDismiss = { 
                     showAddDialog = false
                     exerciseToEdit = null
                 },
                 onSave = { name, category, description, focus ->
+                    val input = Exercise(name = name, category = category, description = description, focus = focus, isCustom = true)
+                    val stored = exerciseToEdit
                     coroutineScope.launch {
-                        if (exerciseToEdit != null) {
-                            repo.update(exerciseToEdit!!.copy(name = name, category = category.uppercase().trim(), description = description, focus = focus))
-                        } else {
-                            repo.insert(Exercise(name = name, category = category.uppercase().trim(), description = description, focus = focus, isCustom = true))
-                        }
+                        if (stored != null) repo.update(ExerciseTexts.edited(lang, stored, input)) else repo.insert(input)
                     }
                     showAddDialog = false
                     exerciseToEdit = null
-                    val newCat = category.uppercase().trim()
-                    val idx = categories.indexOf(newCat)
+                    val idx = categories.indexOf(category)
                     if (idx >= 0) {
                         selectedCategoryIndex = idx
                     }
@@ -250,6 +249,7 @@ fun ExerciseCatalogScreen(
 fun ExerciseCard(exercise: Exercise, lang: Language, onClick: () -> Unit, showAddButton: Boolean = true, onDelete: (() -> Unit)? = null, onEdit: (() -> Unit)? = null) {
     var expanded by remember { mutableStateOf(false) }
     fun str(key: String): String = AppStrings.get(lang, key)
+    val shown = ExerciseTexts.localized(lang, exercise)
 
     Card(
         modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
@@ -263,9 +263,9 @@ fun ExerciseCard(exercise: Exercise, lang: Language, onClick: () -> Unit, showAd
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(exercise.name.ifEmpty { " " }, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(shown.name.ifEmpty { " " }, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("${str("focus_label")}${exercise.focus}", fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
+                    Text("${str("focus_label")}${shown.focus}", fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
                 }
                 Row {
                     if (onEdit != null) {
@@ -273,7 +273,7 @@ fun ExerciseCard(exercise: Exercise, lang: Language, onClick: () -> Unit, showAd
                             onClick = onEdit,
                             modifier = Modifier.background(MaterialTheme.colorScheme.secondaryContainer, androidx.compose.foundation.shape.CircleShape)
                         ) {
-                            Icon(androidx.compose.material.icons.Icons.Default.Settings, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Icon(androidx.compose.material.icons.Icons.Default.Settings, contentDescription = str("edit"), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                     }
@@ -283,25 +283,25 @@ fun ExerciseCard(exercise: Exercise, lang: Language, onClick: () -> Unit, showAd
                             onClick = { showConfirm = true },
                             modifier = Modifier.background(MaterialTheme.colorScheme.errorContainer, androidx.compose.foundation.shape.CircleShape)
                         ) {
-                            Icon(androidx.compose.material.icons.Icons.Default.Clear, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onErrorContainer)
+                            Icon(androidx.compose.material.icons.Icons.Default.Clear, contentDescription = str("delete"), tint = MaterialTheme.colorScheme.onErrorContainer)
                         }
                         if (showConfirm) {
                             AlertDialog(
                                 onDismissRequest = { showConfirm = false },
                                 containerColor = MaterialTheme.colorScheme.surface,
-                                title = { Text("Löschen / Delete?", color = MaterialTheme.colorScheme.onSurface) },
-                                text = { Text(exercise.name.ifEmpty { " " }, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                title = { Text(str("delete_title"), color = MaterialTheme.colorScheme.onSurface) },
+                                text = { Text(shown.name.ifEmpty { " " }, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                                 confirmButton = {
                                     Button(onClick = { 
                                         showConfirm = false
                                         onDelete() 
                                     }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
-                                        Text("Delete", color = MaterialTheme.colorScheme.onError)
+                                        Text(str("delete"), color = MaterialTheme.colorScheme.onError)
                                     }
                                 },
                                 dismissButton = {
                                     TextButton(onClick = { showConfirm = false }) {
-                                        Text("Cancel", color = MaterialTheme.colorScheme.primary)
+                                        Text(str("cancel"), color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                             )
@@ -313,7 +313,7 @@ fun ExerciseCard(exercise: Exercise, lang: Language, onClick: () -> Unit, showAd
                             onClick = onClick,
                             modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, androidx.compose.foundation.shape.CircleShape)
                         ) {
-                            Icon(androidx.compose.material.icons.Icons.Default.Add, contentDescription = "Add", tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Icon(androidx.compose.material.icons.Icons.Default.Add, contentDescription = str("add"), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
                 }
@@ -321,8 +321,8 @@ fun ExerciseCard(exercise: Exercise, lang: Language, onClick: () -> Unit, showAd
             
             if (expanded) {
                 Spacer(modifier = Modifier.height(8.dp))
-                MovementGuide(exercise.name, lang)
-                Text(exercise.description.ifEmpty { " " }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                MovementGuide(exercise.name, shown.description)
+                Text(shown.description.ifEmpty { " " }, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(str("read_more"), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
@@ -340,10 +340,13 @@ fun AddExerciseDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, category: String, description: String, focus: String) -> Unit
 ) {
-    var name by remember { mutableStateOf(initialExercise?.name ?: "") }
-    var description by remember { mutableStateOf(initialExercise?.description ?: "") }
-    var focus by remember { mutableStateOf(initialExercise?.focus ?: "") }
-    var selectedCategory by remember { mutableStateOf(initialExercise?.category ?: if (existingCategories.isNotEmpty()) existingCategories[0] else "BODYWEIGHT") }
+    val shown = initialExercise?.let { ExerciseTexts.localized(lang, it) }
+    var name by remember { mutableStateOf(shown?.name ?: "") }
+    var description by remember { mutableStateOf(shown?.description ?: "") }
+    var focus by remember { mutableStateOf(shown?.focus ?: "") }
+    // Stored value of the category. It is null while a new name is being typed.
+    var categoryKey by remember { mutableStateOf<String?>(initialExercise?.category ?: existingCategories.firstOrNull() ?: "BODYWEIGHT") }
+    var selectedCategory by remember { mutableStateOf(ExerciseTexts.term(lang, initialExercise?.category ?: existingCategories.firstOrNull() ?: "BODYWEIGHT")) }
     var categoryExpanded by remember { mutableStateOf(false) }
     fun str(key: String) = AppStrings.get(lang, key)
 
@@ -365,13 +368,13 @@ fun AddExerciseDialog(
                 Box {
                     OutlinedTextField(
                         value = selectedCategory,
-                        onValueChange = { selectedCategory = it.uppercase() },
+                        onValueChange = { selectedCategory = it.uppercase(); categoryKey = null },
                         label = { Text(str("cat_label")) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         trailingIcon = {
                             IconButton(onClick = { categoryExpanded = true }) {
-                                Text("▼")
+                                Text("▼", Modifier.semantics { contentDescription = str("categories") })
                             }
                         }
                     )
@@ -382,9 +385,10 @@ fun AddExerciseDialog(
                     ) {
                         existingCategories.forEach { c ->
                             DropdownMenuItem(
-                                text = { Text(c, color = MaterialTheme.colorScheme.onSurface) },
+                                text = { Text(ExerciseTexts.term(lang, c), color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = { 
-                                    selectedCategory = c
+                                    categoryKey = c
+                                    selectedCategory = ExerciseTexts.term(lang, c)
                                     categoryExpanded = false 
                                 }
                             )
@@ -412,7 +416,8 @@ fun AddExerciseDialog(
         confirmButton = {
             Button(
                 onClick = { 
-                    if (name.isNotBlank()) onSave(name, selectedCategory, description, focus) 
+                    if (name.isNotBlank()) onSave(name,
+                        categoryKey ?: ExerciseTexts.category(lang, selectedCategory, existingCategories), description, focus) 
                 },
                 enabled = name.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)

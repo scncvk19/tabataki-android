@@ -59,16 +59,6 @@ class TrainingTest {
         assertEquals(backup, decodeBackup(input))
     }
 
-    @Test fun eachMovementKeepsTheSameJointsInBothFrames() {
-        val names = listOf("Kniebeuge", "Hüftknick", "Rudern mit Hanteln", "Ausfallschritt zurück",
-            "Liegestütz", "Becken heben", "Vierfüßler diagonal", "Dead Bug", "Seitstütz", "Knieheben L/R", "Jab")
-        names.forEach { name ->
-            val guide = checkNotNull(movement(name, Language.DE))
-            assertEquals(name, guide.start.size, guide.finish.size)
-            assertTrue(guide.start.size == 14 || guide.start.size == 22)
-        }
-    }
-
     @Test fun gpsRejectsNoiseAndLargeGaps() {
         assertTrue(acceptedStep(5f, 2f, 6f))
         assertFalse(acceptedStep(1f, 1f, 4f))

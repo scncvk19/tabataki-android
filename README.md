@@ -72,6 +72,14 @@ Beim Einlesen der alten Tagesliste aus 1.0.15 kann die App Zahlen in Textform, f
 - Gradle
 - GitHub Actions
 
+## Neu in 1.1.1
+
+- ✅ Ich sehe alle 195 mitgelieferten Übungen mit Name, Fokus und Beschreibung sowie die gesamte Oberfläche und die Ansagen in allen sieben Sprachen. Eigene Übungen samt eigener Kategorie und geänderte Texte zeigt die App so an, wie ich sie geschrieben habe. Nur eingebaute Kategorien übersetzt sie. Heißt eine Übung im Plan genau wie eine mitgelieferte, erscheint sie im Timer in der App-Sprache. Namen meiner eigenen Übungen bleiben auch im Plan unverändert.
+- ✅ Jede mitgelieferte Übung hat eine animierte Bewegungsskizze. Bei eigenen Übungen, auch in meiner Mobilitätsroutine, sucht die App anhand typischer Wörter im Namen eine passende Skizze mit Anleitung. Schlagfolgen setzt sie Aktion für Aktion aus dem Namen zusammen, zum Beispiel Jab, Slip und Cross. Ist die Zuordnung unklar, zeigt sie keine.
+- ✅ Eine eigene Beschreibung aus der Bibliothek erscheint im Timer, wenn der Name dort eindeutig ist. Sonst steht dort die Anleitung der passenden Bewegung.
+- ✅ Eine Boxglocke trennt die Phasen: ein Schlag zum Start der Arbeit, drei Schläge am Ende.
+- ⬜ Klang und Lautstärke der Glocke sowie die Ansage danach prüfe ich noch auf dem Handy.
+
 ## Lokale Entwicklung
 
 1. Repository klonen.
