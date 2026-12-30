@@ -40,7 +40,8 @@ class ReviewRegressionTest {
         val ticks = mutableListOf<Long>()
         runWorkoutClock({ now }, { now += it + if (ticks.isEmpty()) 950L else 0L },
             { ticks.size < 3 }, { fail("unexpected pause") }, { ticks.add(now) })
-        assertEquals(listOf(1950L, 2850L, 3750L), ticks)
+        // One shortened interval, then a full second on the new schedule.
+        assertEquals(listOf(1950L, 2850L, 3850L), ticks)
     }
 
     @Test fun stopWhileSleepingDoesNotTick() = runBlocking {
