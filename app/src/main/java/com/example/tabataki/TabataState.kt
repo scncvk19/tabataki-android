@@ -1,6 +1,15 @@
 package com.example.tabataki
 
 import android.content.Context
+import android.app.Application
+import android.os.SystemClock
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.compose.runtime.getValue
@@ -12,11 +21,37 @@ import androidx.compose.runtime.setValue
 
 enum class TimerState { IDLE, PREPARE, WORK, REST, DONE }
 
-class TabataState(context: Context) {
+class TabataState(private val context: Application) : AndroidViewModel(context) {
+    val plans = RoutineRepository(context, viewModelScope)
+    val journal = TabatakiDatabase.getDatabase(context).trainingDao()
+    val coach = Coach(context)
+    var run by mutableStateOf<RunTracker?>(null)
+        private set
+    var gps by mutableStateOf(false)
+    var dayId by mutableStateOf("")
+        private set
+    var saveFailed by mutableStateOf(false)
+    private var elapsed = 0
+    private var runRange = IntRange.EMPTY
+    private var clock: Job? = null
+
     private val settingsPrefs = context.getSharedPreferences("tabataki_settings", Context.MODE_PRIVATE)
+    var speech by mutableStateOf(settingsPrefs.getBoolean("speech", true))
+        private set
+
+    fun changeSpeech(enabled: Boolean) {
+        speech = enabled
+        if (!enabled) coach.silence()
+        settingsPrefs.edit().putBoolean("speech", enabled).apply()
+    }
+
+    private val deviceLanguage = Language.entries.firstOrNull {
+        it.name.equals(java.util.Locale.getDefault().language, ignoreCase = true)
+    } ?: Language.EN
+
     var appLang by mutableStateOf(
         try {
-            Language.valueOf(settingsPrefs.getString("app_lang", "EN") ?: "EN")
+            Language.valueOf(settingsPrefs.getString("app_lang", deviceLanguage.name) ?: deviceLanguage.name)
         } catch (_: Exception) {
             Language.EN 
         }
@@ -57,12 +92,16 @@ class TabataState(context: Context) {
         null
     }
 
-    fun release() {
+    override fun onCleared() {
+        run?.let { RunService.finish(context, it) }
+        coach.close()
         toneGenerator?.release()
     }
 
     fun applyPlaylist(day: WorkoutDay) {
-        if (currentState != TimerState.IDLE && currentState != TimerState.DONE) stopTimer()
+        stopTimer()
+        dayId = day.id
+        gps = false
         activePlaylist = day.routines
         activeDayName = day.name
         isManualMode = false
@@ -70,7 +109,9 @@ class TabataState(context: Context) {
     }
 
     fun setManualMode() {
-        if (currentState != TimerState.IDLE && currentState != TimerState.DONE) stopTimer()
+        stopTimer()
+        dayId = ""
+        gps = false
         isManualMode = true
         activePlaylist = emptyList()
         activeDayName = " "
@@ -78,18 +119,87 @@ class TabataState(context: Context) {
     }
 
     fun startTimer() {
-        if (!isManualMode && activePlaylist.isEmpty()) return
+        if (clock?.isActive == true || (!isManualMode && activePlaylist.isEmpty())) return
+        currentRoutineIndex = 0
+        elapsed = 0
+        runRange = runBlock(activePlaylist)
+        run = if (gps && context.preciseLocation()) RunTracker().also {
+            RunService.start(context, it)
+        } else null
+        gps = false
         currentState = TimerState.PREPARE
         timeLeft = 5
         currentRound = 1
         isPaused = false
+        onPhase()
+        launchClock()
+    }
+
+    private fun launchClock() {
+        clock = viewModelScope.launch {
+            runWorkoutClock(
+                now = SystemClock::elapsedRealtime,
+                sleep = { delay(it) },
+                active = { !isPaused && currentState != TimerState.DONE && currentState != TimerState.IDLE },
+                pause = ::pauseTimer,
+                tick = ::tick
+            )
+        }
+    }
+
+    fun onBackground() {
+        if (run?.foreground != true) pauseTimer()
+    }
+
+    private fun pauseTimer() {
+        if (isPaused || currentState == TimerState.IDLE || currentState == TimerState.DONE) return
+        isPaused = true
+        clock?.cancel()
+        coach.silence()
+        onPhase()
+    }
+
+    private fun onPhase() {
+        run?.updateState(running = !isPaused, inRunBlock = isManualMode || currentRoutineIndex in runRange)
+        if (isPaused || !speech || isManualMode) return
+        if (currentState == TimerState.PREPARE) coach.say(appLang, currentRoutineName)
+        if (currentRoutineName.startsWith("Joggen ·")) {
+            if (currentState == TimerState.REST) coach.say(appLang, "Gehen")
+            if (currentState == TimerState.WORK) coach.say(appLang, "Joggen")
+        }
+    }
+
+    private fun complete() {
+        currentState = TimerState.DONE
+        coach.silence()
+        val track = run
+        track?.let { RunService.finish(context, it) }
+        val record = Session(dayId = dayId, name = if (isManualMode) currentRoutineName else activeDayName,
+            finished = System.currentTimeMillis(), seconds = elapsed,
+            meters = track?.meters?.roundToInt() ?: 0, gpsSeconds = track?.seconds ?: 0)
+        saveFailed = false
+        viewModelScope.launch {
+            try {
+                journal.add(listOf(record))
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                saveFailed = true
+            }
+        }
     }
 
     fun togglePause() {
-        isPaused = !isPaused
+        if (!isPaused) return pauseTimer()
+        isPaused = false
+        onPhase()
+        launchClock()
     }
 
     fun stopTimer() {
+        clock?.cancel()
+        coach.silence()
+        run?.let { RunService.finish(context, it) }
+        run = null
         currentState = TimerState.IDLE
         timeLeft = 0
         currentRound = 1
@@ -97,8 +207,9 @@ class TabataState(context: Context) {
         if (!isManualMode) currentRoutineIndex = 0
     }
 
-    fun tick() {
-        if (isPaused) return
+    private fun tick() {
+        elapsed++
+        run?.tick()
         if (timeLeft > 0) {
             if (timeLeft in 1..3) {
                 toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 200)
@@ -123,7 +234,7 @@ class TabataState(context: Context) {
                             currentState = TimerState.PREPARE
                             timeLeft = 5
                         } else {
-                            currentState = TimerState.DONE
+                            complete()
                         }
                     }
                 }
@@ -133,11 +244,9 @@ class TabataState(context: Context) {
                     currentState = TimerState.WORK
                     timeLeft = currentWorkTime
                 }
-                TimerState.DONE -> {
-                    currentState = TimerState.IDLE
-                }
-                else -> {}
+                else -> return
             }
+            if (currentState != TimerState.DONE) onPhase()
         }
     }
 

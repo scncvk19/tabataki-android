@@ -9,8 +9,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ApplicationIdInstrumentedTest {
     @Test
-    fun applicationIdMatchesReleasePackage() {
+    fun previewIsIsolatedFromRelease() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("io.github.scncvk19.tabataki", appContext.packageName)
+        assertEquals("io.github.scncvk19.tabataki.preview", appContext.packageName)
     }
 }

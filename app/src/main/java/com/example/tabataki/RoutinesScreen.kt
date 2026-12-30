@@ -1,5 +1,8 @@
 package com.example.tabataki
 
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,10 +61,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
+
+@Composable
+fun rememberPlanImport(
+    repo: RoutineRepository,
+    lang: Language,
+    afterImport: (WorkoutDay) -> Unit = {}
+): ManagedActivityResultLauncher<String, Uri?> {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    fun message(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    return androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val json = withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openInputStream(uri)).bufferedReader().use { it.readBackup() }
+                }
+                repo.importFromJson(json)
+            }.onSuccess {
+                message(lang.word("Neue Einträge · ", "New entries · ") + it.added)
+                it.next?.let(afterImport)
+            }
+                .onFailure { message(lang.word("Import fehlgeschlagen. Bitte Datei prüfen.", "Import failed. Check file.")) }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,34 +116,37 @@ fun RoutinesScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    val ready by repo.ready.collectAsState()
+    val failed by repo.failed.collectAsState()
+    fun message(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
     val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
-        if (uri != null) {
-            scope.launch(Dispatchers.IO) {
-                runCatching {
-                    val custom = exerciseRepo.allExercises.first().filter { it.isCustom }
-                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
-                        it.write(repo.exportToJson(custom))
-                    }
+        if (uri != null) scope.launch {
+            runCatching {
+                val json = if (failed) repo.exportRawPlan() else repo.exportToJson()
+                withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(json) }
                 }
-            }
+            }.onSuccess { message(lang.word("Sicherung gespeichert", "Backup saved")) }
+                .onFailure { message(lang.word("Export fehlgeschlagen", "Export failed")) }
         }
     }
 
-    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            scope.launch(Dispatchers.IO) {
-                runCatching {
-                    val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    if (json != null) {
-                        repo.importFromJson(json).forEach { exerciseRepo.insert(it) }
+    val importLauncher = rememberPlanImport(repo, lang)
+    if (!ready) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            if (failed) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(lang.word("Speicherfehler. Du kannst die zuletzt gespeicherte Tagesliste unverändert sichern.",
+                        "Storage error. You can save the last stored day list without changes."))
+                    Button(onClick = { exportLauncher.launch("tabataki_original.json") }) {
+                        Text(lang.word("Originaldaten sichern", "Save original data"))
                     }
                 }
-            }
+            } else Text(lang.word("Lade Trainingsplan …", "Loading plan …"))
         }
+        return
     }
 
     if (showCatalog) {
@@ -163,7 +195,7 @@ fun RoutinesScreen(
                                 onClick = { backupMenu = false; exportLauncher.launch("tabataki_backup.json") }
                             )
                             DropdownMenuItem(
-                                text = { Text("Import Backup (JSON)") },
+                                text = { Text(lang.word("JSON ergänzen", "Add from JSON")) },
                                 onClick = { backupMenu = false; importLauncher.launch("application/json") }
                             )
                         }
@@ -171,8 +203,12 @@ fun RoutinesScreen(
                 }
 
                 if (days.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center) {
                         Text(str("no_days"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button(onClick = { importLauncher.launch("application/json") }) {
+                            Text(lang.word("Trainingsplan öffnen", "Open plan"))
+                        }
                     }
                 } else {
                     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -372,7 +408,7 @@ fun DayCard(
             IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
             IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFFE57373)) }
             Spacer(modifier = Modifier.width(4.dp))
-            IconButton(onClick = onPlay, modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50))) {
+            IconButton(enabled = day.routines.isNotEmpty(), onClick = onPlay, modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50))) {
                 Icon(Icons.Default.PlayArrow, contentDescription = "Play")
             }
         }

@@ -1,142 +1,120 @@
 package com.example.tabataki
 
 import android.content.Context
-import android.content.SharedPreferences
+import androidx.room.withTransaction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
-
-// --- Data Models & Storage ---
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class Routine(val id: String, var name: String, var work: Int, var rest: Int, var rounds: Int)
 data class WorkoutDay(val id: String, var name: String, val routines: MutableList<Routine>)
 
-class RoutineRepository(context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences("tabataki_routines", Context.MODE_PRIVATE)
-    private val daysKey = "workout_days_json"
+data class ImportResult(val added: Int, val next: WorkoutDay?)
 
-    private val _daysFlow = MutableStateFlow<List<WorkoutDay>>(emptyList())
-    val daysFlow: StateFlow<List<WorkoutDay>> = _daysFlow
+class RoutineRepository(context: Context, private val scope: CoroutineScope) {
+    private val db = TabatakiDatabase.getDatabase(context)
+    private val dao = db.trainingDao()
+    private val lock = Mutex()
+    private val days = MutableStateFlow<List<WorkoutDay>>(emptyList())
+    val daysFlow: StateFlow<List<WorkoutDay>> = days
+    val ready = MutableStateFlow(false)
+    val failed = MutableStateFlow(false)
+
+    private val legacy = context.getSharedPreferences("tabataki_routines", Context.MODE_PRIVATE)
+
+    private fun legacyText() = legacy.getString("workout_days_json", null)
+
+    suspend fun exportRawPlan(): String = lock.withLock {
+        withContext(Dispatchers.IO) { checkNotNull(dao.plan() ?: legacyText()) }
+    }
 
     init {
-        CoroutineScope(Dispatchers.IO).launch {
-            _daysFlow.value = getDaysSync()
-        }
-    }
-
-    private fun getDaysSync(): MutableList<WorkoutDay> {
-        val days = mutableListOf<WorkoutDay>()
-        val data = prefs.getString(daysKey, "[]") ?: "[]"
-        try {
-            val jsonArray = JSONArray(data)
-            for (i in 0 until jsonArray.length()) {
-                val dayObj = jsonArray.getJSONObject(i)
-                val routines = mutableListOf<Routine>()
-                if (dayObj.has("routines")) {
-                    val rArr = dayObj.getJSONArray("routines")
-                    for (j in 0 until rArr.length()) {
-                        val rObj = rArr.getJSONObject(j)
-                        routines.add(
-                            Routine(
-                                rObj.getString("id"),
-                                rObj.getString("name"),
-                                rObj.getInt("work"),
-                                rObj.getInt("rest"),
-                                rObj.getInt("rounds")
-                            )
-                        )
+        scope.launch {
+            try {
+                days.value = withContext(Dispatchers.IO) {
+                    val stored = dao.plan()
+                    if (stored != null) {
+                        decodeBackup(stored).days
+                    } else {
+                        val unnamed = if (java.util.Locale.getDefault().language == "de") "Unbenannt" else "Unnamed"
+                        decodeLegacyDays(legacyText() ?: "[]", unnamed)
                     }
                 }
-                days.add(WorkoutDay(dayObj.getString("id"), dayObj.getString("name"), routines))
+                ready.value = true
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                failed.value = true
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
-        return days
     }
 
-    fun getDays(): MutableList<WorkoutDay> {
-        return _daysFlow.value.toMutableList()
+    // A single SQLite TEXT cell must fit in the Android cursor window.
+    private fun planForStorage(snapshot: List<WorkoutDay>): Plan {
+        val json = encodeDays(snapshot).toString()
+        require(json.toByteArray().size <= 1_500_000)
+        return Plan(json = json)
     }
 
-    fun saveDays(days: List<WorkoutDay>) {
-        _daysFlow.value = days.toList()
-        CoroutineScope(Dispatchers.IO).launch {
-            val jsonArray = JSONArray()
-            for (day in days) {
-                val dayObj = JSONObject()
-                dayObj.put("id", day.id)
-                dayObj.put("name", day.name)
-                val rArr = JSONArray()
-                for (r in day.routines) {
-                    val rObj = JSONObject()
-                    rObj.put("id", r.id)
-                    rObj.put("name", r.name)
-                    rObj.put("work", r.work)
-                    rObj.put("rest", r.rest)
-                    rObj.put("rounds", r.rounds)
-                    rArr.put(rObj)
+    fun getDays() = days.value.toMutableList()
+
+    fun saveDays(updated: List<WorkoutDay>) {
+        if (!ready.value) return
+        val snapshot = updated.toList()
+        days.value = snapshot
+        scope.launch {
+            lock.withLock {
+                try {
+                    withContext(Dispatchers.IO) { dao.save(planForStorage(snapshot)) }
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    failed.value = true
+                    ready.value = false
                 }
-                dayObj.put("routines", rArr)
-                jsonArray.put(dayObj)
             }
-            prefs.edit().putString(daysKey, jsonArray.toString()).apply()
         }
     }
 
-    fun exportToJson(customExercises: List<Exercise>): String {
-        val root = JSONObject()
-        val daysJson = prefs.getString(daysKey, "[]") ?: "[]"
-        root.put("days", JSONArray(daysJson))
-
-        val exArray = JSONArray()
-        for (ex in customExercises) {
-            val exObj = JSONObject()
-            exObj.put("name", ex.name)
-            exObj.put("category", ex.category)
-            exObj.put("description", ex.description)
-            exObj.put("focus", ex.focus)
-            exArray.put(exObj)
+    suspend fun exportToJson() = lock.withLock {
+        withContext(Dispatchers.IO) {
+            db.withTransaction {
+                Backup(days.value, db.exerciseDao().snapshot().filter { it.isCustom },
+                    dao.sessions()).encode()
+            }
         }
-        root.put("custom_exercises", exArray)
-        return root.toString()
     }
 
-    fun importFromJson(jsonString: String): List<Exercise> {
-        val importedExercises = mutableListOf<Exercise>()
+    suspend fun importFromJson(json: String): ImportResult {
+        check(ready.value)
+        ready.value = false
         try {
-            val trimmed = jsonString.trim()
-            if (trimmed.startsWith("{")) {
-                val root = JSONObject(trimmed)
-                val daysArr = root.optJSONArray("days") ?: JSONArray()
-                prefs.edit().putString(daysKey, daysArr.toString()).apply()
-
-                val exArr = root.optJSONArray("custom_exercises") ?: JSONArray()
-                for (i in 0 until exArr.length()) {
-                    val exObj = exArr.getJSONObject(i)
-                    importedExercises.add(
-                        Exercise(
-                            name = exObj.getString("name"),
-                            category = exObj.getString("category"),
-                            description = exObj.getString("description"),
-                            focus = exObj.getString("focus"),
-                            isCustom = true
-                        )
-                    )
+            return lock.withLock {
+                check(!failed.value)
+                val backup = withContext(Dispatchers.IO) { decodeBackup(json) }
+                // A tab switch must not leave the in-memory plan stale after commit.
+                withContext(NonCancellable) {
+                    val (merged, summary) = db.withTransaction {
+                        val catalog = db.exerciseDao()
+                        val extra = backup.additions(days.value, catalog.snapshot())
+                        val result = days.value + extra.days
+                        dao.save(planForStorage(result))
+                        catalog.insertExercises(extra.exercises)
+                        val inserted = dao.add(extra.history).count { it != -1L }
+                        val next = progress(result, dao.sessions())?.next
+                        result to ImportResult(extra.days.size + extra.exercises.size + inserted, next)
+                    }
+                    days.value = merged
+                    summary
                 }
-            } else {
-                // Fallback to old pure-days array
-                val arr = JSONArray(trimmed)
-                prefs.edit().putString(daysKey, arr.toString()).apply()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
+        } finally {
+            ready.value = !failed.value
         }
-        _daysFlow.value = getDaysSync()
-        return importedExercises
     }
 }

@@ -388,7 +388,7 @@ fun OnboardingScreen(
                     Text(getOnboardingString(lang, "btn_back"), color = MaterialTheme.colorScheme.primary)
                 }
             } else {
-                Spacer(modifier = Modifier.width(64.dp))
+                TextButton(onClick = onFinish) { Text(lang.word("Überspringen", "Skip")) }
             }
 
             if (pagerState.currentPage < 6) {
