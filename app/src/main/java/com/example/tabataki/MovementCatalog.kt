@@ -12,7 +12,7 @@ package com.example.tabataki
 // Names are the English catalog names. Names in lower case are additional movements without a catalog entry.
 internal val movementTable = """
 Push-ups | 56 78 66 / 84 94 / 20 94 > 59 88 82 / 84 94 / 20 94
-Scapular Push-ups | 56 78 66 0 30 3 / 84 94 / 20 94 > 57 80 74 0 30 -4 / 84 94 / 20 94
+Scapular Push-ups | 56 78 66.5 0 30 5 / 84 94 0 / 20 94 > 56 78 66.5 0 30 -2 / 84 94 0 / 20 94 | scapula
 Diamond Push-ups | 56 78 66 / 80 94 / 20 94 > 59 88 82 / 80 94 / 20 94
 Wide Grip Push-ups | 56 78 66 / 92 94 / 20 94 / 78 94 > 59 88 82 / 98 94 / 20 94 / 78 94
 Archer Push-ups | 56 80 71 / 76 94 / 20 94 / 98 94 > 57 88 82 / 76 94 / 20 94 / 110 94

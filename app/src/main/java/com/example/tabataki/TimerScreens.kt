@@ -62,9 +62,9 @@ fun TabataMainScreen(tabataState: TabataState) {
     val state = tabataState.currentState
 
     val view = LocalView.current
-    DisposableEffect(view, state) {
+    DisposableEffect(view, state, tabataState.isPaused) {
         val old = view.keepScreenOn
-        view.keepScreenOn = state != TimerState.IDLE && state != TimerState.DONE
+        view.keepScreenOn = !tabataState.isPaused && state != TimerState.IDLE && state != TimerState.DONE
         onDispose { view.keepScreenOn = old }
     }
 
@@ -223,6 +223,9 @@ fun ActiveTimerScreen(tabataState: TabataState) {
                 color = textColor,
                 fontWeight = FontWeight.Light
             )
+            if (tabataState.backgroundFailed) {
+                Text(lang.text("keep_open"), color = textColor)
+            }
             tabataState.run?.let { run ->
                 Text(when {
                     run.unavailable -> lang.text("gps_unavailable")

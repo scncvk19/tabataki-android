@@ -27,6 +27,8 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     val coach = Coach(context)
     var run by mutableStateOf<RunTracker?>(null)
         private set
+    private var background by mutableStateOf<WorkoutBackground?>(null)
+    val backgroundFailed get() = background?.failed == true
     var gps by mutableStateOf(false)
     var dayId by mutableStateOf("")
         private set
@@ -99,7 +101,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     }
 
     override fun onCleared() {
-        run?.let { RunService.finish(context, it) }
+        finishBackground()
         coach.close()
         bell.close()
     }
@@ -129,9 +131,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         currentRoutineIndex = 0
         elapsed = 0
         runRange = runBlock(activePlaylist)
-        run = if (gps && context.preciseLocation()) RunTracker().also {
-            RunService.start(context, it)
-        } else null
+        run = if (gps && context.preciseLocation()) RunTracker() else null
         gps = false
         currentState = TimerState.PREPARE
         timeLeft = 5
@@ -142,6 +142,9 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     }
 
     private fun launchClock() {
+        val segment = WorkoutBackground(run, appLang, ::pauseTimer)
+        background = segment
+        WorkoutService.start(context, segment)
         clock = viewModelScope.launch {
             runWorkoutClock(
                 now = SystemClock::elapsedRealtime,
@@ -153,8 +156,13 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         }
     }
 
-    fun onBackground() {
-        if (run?.foreground != true) pauseTimer()
+    fun onVisible() { background?.visibilityChanged(visible = true) }
+
+    fun onBackground() { background?.visibilityChanged(visible = false) }
+
+    private fun finishBackground(keepWarning: Boolean = false) {
+        background?.let { WorkoutService.finish(context, it) }
+        if (!keepWarning || !backgroundFailed) background = null
     }
 
     private fun pauseTimer() {
@@ -162,7 +170,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         isPaused = true
         clock?.cancel()
         coach.silence()
-        onPhase()
+        finishBackground(keepWarning = true)
     }
 
     private fun onPhase() {
@@ -180,7 +188,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         currentState = TimerState.DONE
         coach.silence()
         val track = run
-        track?.let { RunService.finish(context, it) }
+        finishBackground()
         val record = Session(dayId = dayId, name = if (isManualMode) currentRoutineName else activeDayName,
             finished = System.currentTimeMillis(), seconds = elapsed,
             meters = track?.meters?.roundToInt() ?: 0, gpsSeconds = track?.seconds ?: 0)
@@ -205,7 +213,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     fun stopTimer() {
         clock?.cancel()
         coach.silence()
-        run?.let { RunService.finish(context, it) }
+        finishBackground()
         run = null
         currentState = TimerState.IDLE
         timeLeft = 0

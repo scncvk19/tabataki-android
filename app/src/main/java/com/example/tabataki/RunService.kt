@@ -27,10 +27,6 @@ class RunTracker {
     var seconds by mutableIntStateOf(0)
         private set
     var unavailable by mutableStateOf(false)
-    var foreground = false
-        private set
-    var running = false
-        private set
     private var lastTick = 0L
     var measuring by mutableStateOf(false)
         private set
@@ -39,15 +35,13 @@ class RunTracker {
     private var refresh: (() -> Unit)? = null
 
     fun attach(callback: (() -> Unit)?) {
-        foreground = callback != null
         refresh = callback
         callback?.invoke()
     }
 
     fun updateState(running: Boolean, inRunBlock: Boolean) {
         val enabled = running && inRunBlock
-        if (this.running == running && measuring == enabled) return
-        this.running = running
+        if (measuring == enabled) return
         measuring = enabled
         lastTick = SystemClock.elapsedRealtime()
         anchor = null
@@ -79,89 +73,141 @@ class RunTracker {
     }
 }
 
-class RunService : Service(), LocationListener {
-    companion object {
-        private var active: RunTracker? = null
+// One instance per uninterrupted workout segment. A lock immediately after Start
+// can reach onStop before Android calls onStartCommand. Wait for the result.
+internal class WorkoutBackground(val run: RunTracker?, val language: Language, private val pause: () -> Unit) {
+    var failed by mutableStateOf(false)
+        private set
+    private var hidden = false
 
-        fun start(context: Context, tracker: RunTracker) {
-            active = tracker
+    fun visibilityChanged(visible: Boolean) {
+        hidden = !visible
+        if (hidden && failed) pause()
+    }
+
+    fun unavailable() {
+        failed = true
+        if (hidden) pause()
+    }
+}
+
+// Separate manifest entries keep the location service and its permission checks
+// out of timer-only workouts. Both services run in the activity's process.
+class TimerService : WorkoutService()
+
+abstract class WorkoutService : Service() {
+    companion object {
+        private var active: WorkoutBackground? = null
+
+        private fun intent(context: Context, segment: WorkoutBackground) =
+            Intent(context, if (segment.run == null) TimerService::class.java else RunService::class.java)
+
+        internal fun start(context: Context, segment: WorkoutBackground) {
+            active = segment
             try {
-                // Only launched from the visible start button. Promote after checking
-                // the owner and permission so a cancelled start can stop safely.
-                checkNotNull(context.startService(Intent(context, RunService::class.java)))
+                // Start and Resume are visible user actions. A cancelled start
+                // can exit without a foreground-service promotion deadline.
+                checkNotNull(context.startService(intent(context, segment)))
             } catch (_: RuntimeException) {
-                tracker.unavailable = true
                 active = null
+                segment.unavailable()
             }
         }
 
-        fun finish(context: Context, tracker: RunTracker) {
-            tracker.updateState(running = false, inRunBlock = false)
-            if (active === tracker) {
+        internal fun finish(context: Context, segment: WorkoutBackground) {
+            segment.run?.updateState(running = false, inRunBlock = false)
+            if (active === segment) {
                 active = null
-                context.stopService(Intent(context, RunService::class.java))
+                context.stopService(intent(context, segment))
             }
         }
     }
 
-    private val manager by lazy { getSystemService(LocationManager::class.java) }
-    private var owner: RunTracker? = null
+    private var owner: WorkoutBackground? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
-    private fun releaseCpu() {
+    protected open fun startTracking(run: RunTracker) = Unit
+    protected open fun stopTracking() = Unit
+
+    private fun release() {
+        owner?.run?.attach(null)
+        stopTracking()
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
-    }
-
-    private fun keepCpuAwake(running: Boolean) {
-        if (!running) return releaseCpu()
-        if (wakeLock?.isHeld == true) return
-        val power = getSystemService(PowerManager::class.java) ?: return
-        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Tabataki:GPS").apply {
-            setReferenceCounted(false)
-            acquire(90L * 60 * 1000)
-        }
+        owner = null
     }
 
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        releaseCpu()
-        owner?.attach(null)
-        owner = active
-        val tracker = owner
-        if (tracker == null || !preciseLocation()) {
-            tracker?.unavailable = true
-            stopSelf()
+        val segment = active
+        if (segment == null || (segment.run != null) != (this is RunService)) {
+            stopSelf(startId)
             return START_NOT_STICKY
         }
+        if (owner === segment) return START_NOT_STICKY
+        release()
+        owner = segment
+        val gps = segment.run != null
         try {
-            val channel = "run"
+            if (gps && !preciseLocation()) throw SecurityException()
+            val channel = if (gps) "run" else "timer"
+            val label = if (gps) "GPS" else segment.language.text("timer_active")
             if (Build.VERSION.SDK_INT >= 26) {
                 getSystemService(NotificationManager::class.java)?.createNotificationChannel(
-                    NotificationChannel(channel, "GPS", NotificationManager.IMPORTANCE_LOW)
+                    NotificationChannel(channel, label, NotificationManager.IMPORTANCE_LOW)
                 )
             }
             val open = PendingIntent.getActivity(this, 0,
                 Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE)
             val note = NotificationCompat.Builder(this, channel)
-                .setContentTitle("Tabataki · GPS")
-                .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                .setContentTitle("Tabataki · $label")
+                .setSmallIcon(if (gps) android.R.drawable.ic_menu_mylocation else android.R.drawable.ic_lock_idle_alarm)
                 .setContentIntent(open).setOngoing(true).build()
-            startForeground(23, note)
-            tracker.attach { update(tracker) }
+            startForeground(if (gps) 23 else 24, note)
+            val power = checkNotNull(getSystemService(PowerManager::class.java))
+            wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Tabataki:Workout").apply {
+                setReferenceCounted(false)
+                acquire(90L * 60 * 1000)
+            }
+            segment.run?.let { startTracking(it) }
         } catch (_: RuntimeException) {
-            tracker.unavailable = true
-            stopSelf()
+            release()
+            active = null
+            segment.unavailable()
+            stopSelf(startId)
         }
         return START_NOT_STICKY
     }
 
+    override fun onDestroy() {
+        val segment = owner
+        release()
+        if (segment != null && active === segment) {
+            active = null
+            segment.unavailable()
+        }
+        super.onDestroy()
+    }
+}
+
+class RunService : WorkoutService(), LocationListener {
+    private val manager by lazy { getSystemService(LocationManager::class.java) }
+    private var tracker: RunTracker? = null
+
+    override fun startTracking(run: RunTracker) {
+        tracker = run
+        run.attach { update(run) }
+    }
+
+    override fun stopTracking() {
+        tracker = null
+        runCatching { manager?.removeUpdates(this) }
+    }
+
     private fun update(tracker: RunTracker) {
         try {
-            // The workout also needs the clock during warm-up and cooldown.
-            keepCpuAwake(tracker.running)
             val gps = manager ?: error("No location provider")
             gps.removeUpdates(this)
             if (tracker.measuring) {
@@ -175,16 +221,9 @@ class RunService : Service(), LocationListener {
         }
     }
 
-    override fun onLocationChanged(location: Location) { owner?.fix(location) }
-    override fun onProviderDisabled(provider: String) { owner?.unavailable = true }
-    override fun onProviderEnabled(provider: String) { owner?.unavailable = false }
+    override fun onLocationChanged(location: Location) { tracker?.fix(location) }
+    override fun onProviderDisabled(provider: String) { tracker?.unavailable = true }
+    override fun onProviderEnabled(provider: String) { tracker?.unavailable = false }
     @Deprecated("Required below API 30")
     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
-
-    override fun onDestroy() {
-        releaseCpu()
-        owner?.attach(null)
-        runCatching { manager?.removeUpdates(this) }
-        super.onDestroy()
-    }
 }

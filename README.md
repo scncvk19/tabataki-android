@@ -23,7 +23,7 @@ Oberfläche, Ansagen und die 195 mitgelieferten Übungen sind auf Deutsch, Engli
 
 **[Tabataki-1.1.1.apk herunterladen](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.1/Tabataki-1.1.1.apk)** · [Release 1.1.1](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.1) · Android 7.0 oder neuer
 
-SHA-256 der signierten APK laut GitHub Releases
+SHA-256 der signierten APK
 
 ```text
 a3c0ee74625944042751823647cef397256f804dd9284a91ee9acbda31419283
@@ -52,7 +52,7 @@ Die APK kommt direkt von GitHub Releases. Android kann vor der Installation eine
 
 ### Eigene Übungen und Boxkombinationen
 
-Unter **Übungen** ergänze ich den Katalog. Beim Sprachwechsel bleiben meine eigenen Texte erhalten. Der Timer findet die Anleitung über den Namen. Bei einem eindeutigen Treffer zeigt er meine Beschreibung. Bei mehreren gleichnamigen Einträgen verwendet er die Standardanleitung, sofern eine passende Bewegung bekannt ist.
+Unter **Übungen** ergänze ich den Katalog. Beim Sprachwechsel bleiben meine eigenen Texte erhalten. Bei einem mitgelieferten Übungsnamen sehe ich im Plan die Übersetzung in der App-Sprache. Kommt der Name nur bei eigenen Übungen vor, bleibt er unverändert. Der Timer findet die Anleitung über den Namen. Bei einem eindeutigen Treffer zeigt er meine Beschreibung. Bei mehreren gleichnamigen Einträgen verwendet er die Standardanleitung, sofern eine passende Bewegung bekannt ist.
 
 Bei **Jab · Pivot · Jab** sehe ich den Drehschritt zwischen den beiden Schlägen. **Haken L – Haken R** zeigt erst die linke, dann die rechte Hand. Die Skizzen zeigen die linke Hand vorn. Bei einer mehrdeutigen Angabe wie **Haken L/R** lässt die App die Skizze weg.
 
@@ -113,6 +113,13 @@ Trainingsdaten und Einstellungen werden lokal auf dem Gerät gespeichert. Tabata
 
 Android-Cloud-Backups sowie die Übernahme von App-Daten über die von Android bereitgestellten Backup- und Geräteübertragungsmechanismen sind bewusst deaktiviert bzw. ausgeschlossen. Für eine bewusste Sicherung steht der manuelle JSON-Export zur Verfügung.
 
+## Änderungen in der Preview nach 1.1.1
+
+- Ich kann den Bildschirm auch ohne GPS sperren oder die App wechseln. Ein Vordergrunddienst hält die CPU während der Einheit bis zu 90 Minuten wach. Manuelle Pause, Abbruch und Ende beenden den Dienst. Beim Fortsetzen startet er erneut. GPS bleibt freiwillig.
+- Falls Android den Dienst nicht starten kann, sehe ich einen Hinweis. Im Hintergrund pausiert das Training dann automatisch. Die Schutzpause bei Zeitlücken über zwei Sekunden bleibt bestehen. Wenn ich die App aus der Übersicht entferne, endet der Dienst.
+- Bei „Schulterblatt Liegestützen“ und „Schulterblattliegestütz“ zeigt mir die Skizze die Bewegung des oberen Rückens mit gestreckten Armen.
+- ⬜ Auf dem Handy prüfe ich je zehn Minuten mit und ohne GPS bei gesperrtem Display gegen eine Stoppuhr. Ich prüfe auch Glocke, Ansage, manuelle Pause, Fortsetzen und Abbruch. Ohne GPS erwarte ich keine Standortabfrage und keine Distanz im Verlauf.
+
 ## Prüfstand für 1.1.1
 
 - ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52819200099) hat die 33 Unit-Tests, Android Lint und die Debug-Builds einschließlich des Android-Testpakets erfolgreich abgeschlossen. Der [Release-Build](https://github.com/scncvk19/tabataki-android/actions/runs/52819200079) hat die signierte APK veröffentlicht.
@@ -145,7 +152,7 @@ The interface, voice cues and all 195 built-in exercises are available in German
 
 **[Download Tabataki-1.1.1.apk](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.1/Tabataki-1.1.1.apk)** · [Release 1.1.1](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.1) · Android 7.0 or later
 
-SHA-256 of the signed APK as reported by GitHub Releases
+SHA-256 of the signed APK
 
 ```text
 a3c0ee74625944042751823647cef397256f804dd9284a91ee9acbda31419283
@@ -174,7 +181,7 @@ GitHub Releases distributes the APK directly. Android may ask for confirmation b
 
 ### Custom exercises and boxing combinations
 
-I add custom exercises in **Exercises**. My own text stays in its original language when I switch languages. The timer looks up instructions by name. A unique match shows my description. If several exercises share the name, the timer uses the standard instructions when it recognizes the movement.
+I add custom exercises in **Exercises**. My own text stays in its original language when I switch languages. Plans show built-in exercise names in the selected app language. If only custom exercises use a name, it stays as entered. The timer looks up instructions by name. A unique match shows my description. If several exercises share the name, the timer uses the standard instructions when it recognizes the movement.
 
 **Jab · Pivot · Jab** shows the pivot between the punches. **Left hook – right hook** shows the left hand first, then the right. The illustrations use a left-hand lead. An ambiguous label such as **Hook L/R** has no illustration.
 
@@ -234,6 +241,13 @@ No account or location permission is needed for the timer. Optional GPS uses pre
 Training data and settings are stored locally on the device. Tabataki currently does not use its own backend server for this data and does not transmit it to its own online service.
 
 Android cloud backups and app-data transfer through Android's backup and device-transfer mechanisms are intentionally disabled or excluded. A manual JSON export is available for deliberate backups.
+
+## Preview changes after 1.1.1
+
+- I can lock the screen or switch apps even without GPS. A foreground service keeps the CPU awake for up to 90 minutes per uninterrupted session. Pausing manually, stopping or completing the workout stops the service. Resuming restarts it. GPS remains optional.
+- If Android cannot start the service, I see a warning and the timer pauses in the background. Gaps over two seconds still pause the timer. Removing the app from recent tasks stops the service.
+- The sketch for “Schulterblatt Liegestützen” and “Schulterblattliegestütz” shows the upper back moving with straight arms.
+- ⬜ On a phone I will compare ten minutes of locked-screen training against a stopwatch, once with GPS and once without. I will check bells, voice cues, pause, resume and stop. Without GPS I expect no location prompt and no recorded distance.
 
 ## Verification for 1.1.1
 

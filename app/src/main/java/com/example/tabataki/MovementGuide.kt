@@ -220,6 +220,8 @@ internal fun DrawScope.drawMovement(movement: Movement, progress: Float, body: C
                 else -> hands.distinct().forEach { dot(it, 4f, load) }
             }
             "hand" -> dot(hands[0], 4f, load)
+            // Highlight the moving upper back, with both elbows extended.
+            "scapula" -> line(pose.spine, pose.spine.towards(pose.shoulder, .65f), load, 5f)
             "back" -> if (prop[1] == "plate") plate(pose.shoulder)
                 else line(pose.hip, pose.shoulder, load, 1.5f)
             "hip" -> plate(Point(pose.hip.x, pose.hip.y - 5))

@@ -86,6 +86,8 @@ internal val mobilityRules = listOf(
 
 internal val trainingRules = listOf(
     // Push-up variants
+    MovementRule("schulterblatt liegest|schulterblattliegest|schulterblatt liege stütz|scapular pushup|scapula push up",
+        "Scapular Push-ups", without = "wand|wall|tap|klatsch|pike"),
     MovementRule("diamant liegest|diamond push|flexiones diamante|pompes diamant|elmas şınav|алмазн", "Diamond Push-ups"),
     MovementRule("pike push|pike liegest|flexiones en pica|pompes piqu|piegamenti pike|pike şınav", "Pike Push-ups"),
     MovementRule("handstand & ~liegest|handstand push|flexiones en pino|amuda şınav|отжимания в стойке", "Handstand Push-ups"),
@@ -95,7 +97,7 @@ internal val trainingRules = listOf(
     MovementRule("renegade|renegado|renégat", "Renegade Rows"),
     MovementRule("burpee|burpi|бёрпи|берпи", "Burpees"),
     MovementRule("~liegest|push up|pushup|press up|flexiones|lagartija|pompes|piegamenti|şınav|sinav|отжиман", "Push-ups",
-        without = "pike|handstand|klatsch|einarmig|one arm|wand|wall|брусья|брусьях"),
+        without = "pike|handstand|klatsch|einarmig|one arm|wand|wall|schulterblatt|брусья|брусьях"),
 
     // Core
     MovementRule("seitstütz|seitlicher unterarmstütz|seitlicher stütz|side plank|plancha lateral|planche latérale|gainage latéral|plank laterale|yan plank|боковая планка",

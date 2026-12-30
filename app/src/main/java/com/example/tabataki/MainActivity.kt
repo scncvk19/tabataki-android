@@ -65,6 +65,11 @@ fun CamoTheme(content: @Composable () -> Unit) {
 class MainActivity : ComponentActivity() {
     private val timer by viewModels<TabataState>()
 
+    override fun onStart() {
+        super.onStart()
+        timer.onVisible()
+    }
+
     override fun onStop() {
         if (!isChangingConfigurations) timer.onBackground()
         super.onStop()
