@@ -2,7 +2,12 @@ package com.example.tabataki
 
 import android.content.Context
 import androidx.room.withTransaction
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -36,6 +41,13 @@ class RoutineRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    // A single SQLite TEXT cell must fit in the Android cursor window.
+    private fun planForStorage(snapshot: List<WorkoutDay>): Plan {
+        val json = encodeDays(snapshot).toString()
+        require(json.toByteArray().size <= 1_500_000)
+        return Plan(json = json)
+    }
+
     fun getDays() = days.value.toMutableList()
 
     fun saveDays(updated: List<WorkoutDay>) {
@@ -45,7 +57,7 @@ class RoutineRepository(context: Context, private val scope: CoroutineScope) {
         scope.launch {
             lock.withLock {
                 try {
-                    withContext(Dispatchers.IO) { dao.save(Plan(json = encodeDays(snapshot).toString())) }
+                    withContext(Dispatchers.IO) { dao.save(planForStorage(snapshot)) }
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     failed.value = true
@@ -70,20 +82,21 @@ class RoutineRepository(context: Context, private val scope: CoroutineScope) {
         try {
             return lock.withLock {
                 check(!failed.value)
-                val (merged, count) = withContext(Dispatchers.IO) {
-                    val backup = decodeBackup(json)
-                    db.withTransaction {
+                val backup = withContext(Dispatchers.IO) { decodeBackup(json) }
+                // A tab switch must not leave the in-memory plan stale after commit.
+                withContext(NonCancellable) {
+                    val (merged, count) = db.withTransaction {
                         val catalog = db.exerciseDao()
                         val extra = backup.additions(days.value, catalog.snapshot())
                         val result = days.value + extra.days
-                        dao.save(Plan(json = encodeDays(result).toString()))
+                        dao.save(planForStorage(result))
                         catalog.insertExercises(extra.exercises)
                         val inserted = dao.add(extra.history).count { it != -1L }
                         result to (extra.days.size + extra.exercises.size + inserted)
                     }
+                    days.value = merged
+                    count
                 }
-                days.value = merged
-                count
             }
         } finally {
             ready.value = !failed.value

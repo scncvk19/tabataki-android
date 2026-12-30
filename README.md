@@ -53,14 +53,14 @@ Wenn bereits eine ältere Tabataki-Version installiert ist, die mit demselben Re
 
 ## Trainingsplan ab 1.1.0
 
-1. Unter **Routinen → Trainingsplan öffnen** wähle ich meine JSON-Datei. Bei vorhandenen Tagen nutze ich das Zahnrad → **JSON ergänzen**. Alte Tageslisten funktionieren weiterhin. Gleiche Tages- oder Sitzungs-IDs und gleiche Übungsnamen innerhalb einer Kategorie werden übersprungen. Der Export enthält auch den persönlichen Verlauf. Ich bewahre die Datei privat auf.
+1. Beim ersten Start kann ich die Einführung überspringen und direkt über **Trainingsplan öffnen** meine JSON-Datei wählen. Ein neuer Plan lädt dann die erste offene Einheit. Bei vorhandenen Tagen nutze ich das Zahnrad → **JSON ergänzen**. Alte Tageslisten funktionieren weiterhin. Gleiche Tages- oder Sitzungs-IDs und gleiche Übungsnamen innerhalb einer Kategorie werden übersprungen. Der Export enthält auch den persönlichen Verlauf. Ich bewahre die Datei privat auf.
 2. Auf der Startseite lädt **Weiter mit** die nächste Einheit. Vollständige Wochen mit genau je einem Tag wie `W01 A`, `W01 B` und `W01 C` zählen bis Woche 12. Ich kann Tage wiederholen. Erst das Timerende zählt. Das Löschen des letzten Abschlusses eines Tages öffnet ihn wieder.
 3. Ich starte mit **Ansage** und bei Bedarf **GPS für diesen Lauf**. Die Skizzen zu ausgewählten Bewegungen sehe ich im Timer und im Katalog. Beim Hybrid-Lauf zählt der Abschnitt ab Joggen bzw. Laufen bis einschließlich „Locker ausgehen“, sonst die ganze Einheit. Intervallpausen zählen mit, manuelle Pausen nicht. Für die Pace sind mindestens 100 m nötig. Empfangslücken können den Wert verfälschen.
 4. Im **Verlauf** sehe ich die letzten fünf Laufwerte und kann die Wiederholungen im ersten Kniebeugensatz ergänzen. Die Reihenfolge geht von alt nach neu. Die Einträge darunter sind nach Datum absteigend sortiert.
 
 ### Aufgaben für 1.1.0
 
-- ✅ Ich habe die sechs Funktionen und Bewegungsskizzen implementiert. Die neuen Bedienelemente verwenden Deutsch oder Englisch.
+- ✅ Ich habe die sechs Funktionen und Bewegungsskizzen implementiert. Die neuen Bedienelemente verwenden Deutsch oder Englisch. Vor dem Speichern begrenze ich die kompakte Tagesliste auf 1,5 MB.
 - ✅ Ich habe Tests für Wochenwechsel, Import, GPS-Filter und Pace ergänzt.
 - ⬜ Unabhängiges Review und Gerätetest von Upgrade, Offline-Stimme, GPS bei Displaysperre und Berechtigungsentzug stehen aus.
 

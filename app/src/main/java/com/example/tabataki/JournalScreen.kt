@@ -29,6 +29,16 @@ fun PlanShortcut(state: TabataState) {
     val days by state.plans.daysFlow.collectAsState()
     val history by state.journal.observe().collectAsState(initial = null)
     val lang = state.appLang
+    val ready by state.plans.ready.collectAsState()
+    val open = rememberPlanImport(state.plans, lang) {
+        progress(state.plans.daysFlow.value, history.orEmpty())?.next?.let(state::applyPlaylist)
+    }
+    if (days.isEmpty() && ready) {
+        OutlinedButton(onClick = { open.launch("application/json") }) {
+            Text(lang.word("Trainingsplan öffnen", "Open plan"))
+        }
+        return
+    }
     val plan = remember(days, history) { history?.let { progress(days, it) } } ?: return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -40,6 +40,25 @@ class TrainingTest {
         ).forEach { text -> assertTrue(runCatching { decodeBackup(text) }.isFailure) }
     }
 
+    @Test fun mixedImportKeepsLocalChangesAndIncludesNewItemsOnce() {
+        val existing = day("A")
+        val incoming = day("B")
+        val old = Exercise(1, "Squat", "Legs", "Edited", "", true)
+        val conflict = old.copy(id = 0, name = " squat ", category = "LEGS", description = "Other")
+        val extra = old.copy(id = 0, name = "Lunge")
+        val merged = Backup(listOf(existing, incoming, incoming), listOf(conflict, extra, extra))
+            .additions(listOf(existing.copy(name = "Local")), listOf(old))
+        assertEquals(listOf(incoming), merged.days)
+        assertEquals(listOf(extra), merged.exercises)
+    }
+
+    @Test fun backupPreservesRunAndReps() {
+        val run = done(day("B")).copy(finished = 1798626000000L, meters = 4200, gpsSeconds = 2100, reps = 9)
+        val backup = Backup(emptyList(), history = listOf(run))
+        val input = ("\uFEFF" + backup.encode()).reader().use { it.readBackup() }
+        assertEquals(backup, decodeBackup(input))
+    }
+
     @Test fun gpsRejectsNoiseAndLargeGaps() {
         assertTrue(acceptedStep(5f, 2f, 6f))
         assertFalse(acceptedStep(1f, 1f, 4f))

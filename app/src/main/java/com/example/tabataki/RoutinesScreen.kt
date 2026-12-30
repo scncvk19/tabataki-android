@@ -1,5 +1,8 @@
 package com.example.tabataki
 
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,10 +61,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
-import android.widget.Toast
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
+
+@Composable
+fun rememberPlanImport(
+    repo: RoutineRepository,
+    lang: Language,
+    afterImport: () -> Unit = {}
+): ManagedActivityResultLauncher<String, Uri?> {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    fun message(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    return androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val json = withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openInputStream(uri)).bufferedReader().use { it.readBackup() }
+                }
+                repo.importFromJson(json)
+            }.onSuccess {
+                message(lang.word("Neue Einträge · ", "New entries · ") + it)
+                afterImport()
+            }
+                .onFailure { message(lang.word("Import fehlgeschlagen. Bitte Datei prüfen.", "Import failed. Check file.")) }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,19 +133,7 @@ fun RoutinesScreen(
         }
     }
 
-    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) scope.launch {
-            runCatching {
-                val json = withContext(Dispatchers.IO) {
-                    checkNotNull(context.contentResolver.openInputStream(uri)).bufferedReader().use { it.readBackup() }
-                }
-                repo.importFromJson(json)
-            }.onSuccess { message(lang.word("Neue Einträge · ", "New entries · ") + it) }
-                .onFailure { message(lang.word("Import fehlgeschlagen. Bitte Datei prüfen.", "Import failed. Check file.")) }
-        }
-    }
+    val importLauncher = rememberPlanImport(repo, lang)
     if (!ready) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(if (failed) lang.word("Speicherfehler. Daten prüfen.", "Storage error. Check data.")

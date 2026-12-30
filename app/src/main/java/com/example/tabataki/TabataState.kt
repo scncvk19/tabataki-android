@@ -5,7 +5,10 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -25,7 +28,8 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     var run by mutableStateOf<RunTracker?>(null)
         private set
     var gps by mutableStateOf(false)
-    var dayId = ""
+    var dayId by mutableStateOf("")
+        private set
     var saveFailed by mutableStateOf(false)
     private var elapsed = 0
     private var runRange = IntRange.EMPTY
@@ -41,9 +45,13 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         settingsPrefs.edit().putBoolean("speech", enabled).apply()
     }
 
+    private val deviceLanguage = Language.entries.firstOrNull {
+        it.name.equals(java.util.Locale.getDefault().language, ignoreCase = true)
+    } ?: Language.EN
+
     var appLang by mutableStateOf(
         try {
-            Language.valueOf(settingsPrefs.getString("app_lang", "EN") ?: "EN")
+            Language.valueOf(settingsPrefs.getString("app_lang", deviceLanguage.name) ?: deviceLanguage.name)
         } catch (_: Exception) {
             Language.EN 
         }
@@ -91,7 +99,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     }
 
     fun applyPlaylist(day: WorkoutDay) {
-        if (currentState != TimerState.IDLE && currentState != TimerState.DONE) stopTimer()
+        stopTimer()
         dayId = day.id
         gps = false
         activePlaylist = day.routines
@@ -101,7 +109,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     }
 
     fun setManualMode() {
-        if (currentState != TimerState.IDLE && currentState != TimerState.DONE) stopTimer()
+        stopTimer()
         dayId = ""
         gps = false
         isManualMode = true
@@ -152,6 +160,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         val record = Session(dayId = dayId, name = if (isManualMode) currentRoutineName else activeDayName,
             finished = System.currentTimeMillis(), seconds = elapsed,
             meters = track?.meters?.roundToInt() ?: 0, gpsSeconds = track?.seconds ?: 0)
+        saveFailed = false
         viewModelScope.launch {
             try {
                 journal.add(listOf(record))
