@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.scncvk19.tabataki"
         minSdk = 24
         targetSdk = 35
-        versionCode = (System.getenv("TABATAKI_VERSION_CODE") ?: "10").toInt()
-        versionName = System.getenv("TABATAKI_VERSION_NAME") ?: "1.0.9"
+        versionCode = (System.getenv("TABATAKI_VERSION_CODE") ?: "10100").toInt()
+        versionName = System.getenv("TABATAKI_VERSION_NAME") ?: "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.datastore.preferences)
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
     androidTestImplementation(libs.androidx.junit)
 }
 

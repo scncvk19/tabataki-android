@@ -321,6 +321,7 @@ fun ExerciseCard(exercise: Exercise, lang: Language, onClick: () -> Unit, showAd
             
             if (expanded) {
                 Spacer(modifier = Modifier.height(8.dp))
+                MovementGuide(exercise.name, lang)
                 Text(exercise.description.ifEmpty { " " }, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Spacer(modifier = Modifier.height(4.dp))

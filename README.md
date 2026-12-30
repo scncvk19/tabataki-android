@@ -51,6 +51,21 @@ Wenn bereits eine ältere Tabataki-Version installiert ist, die mit demselben Re
 - dunkles, trainingsorientiertes Design
 - eigenes Tabataki-App-Icon
 
+## Trainingsplan ab 1.1.0
+
+1. Unter **Routinen → Trainingsplan öffnen** wähle ich meine JSON-Datei. Bei vorhandenen Tagen nutze ich das Zahnrad → **JSON ergänzen**. Alte Tageslisten funktionieren weiterhin. Gleiche Tages- oder Sitzungs-IDs und gleiche Übungsnamen innerhalb einer Kategorie werden übersprungen. Der Export enthält auch den persönlichen Verlauf. Ich bewahre die Datei privat auf.
+2. Auf der Startseite lädt **Weiter mit** die nächste Einheit. Vollständige Wochen mit genau je einem Tag wie `W01 A`, `W01 B` und `W01 C` zählen bis Woche 12. Ich kann Tage wiederholen. Erst das Timerende zählt. Das Löschen des letzten Abschlusses eines Tages öffnet ihn wieder.
+3. Ich starte mit **Ansage** und bei Bedarf **GPS für diesen Lauf**. Die Skizzen zu ausgewählten Bewegungen sehe ich im Timer und im Katalog. Beim Hybrid-Lauf zählt der Abschnitt ab Joggen bzw. Laufen bis einschließlich „Locker ausgehen“, sonst die ganze Einheit. Intervallpausen zählen mit, manuelle Pausen nicht. Für die Pace sind mindestens 100 m nötig. Empfangslücken können den Wert verfälschen.
+4. Im **Verlauf** sehe ich die letzten fünf Laufwerte und kann die Wiederholungen im ersten Kniebeugensatz ergänzen. Die Reihenfolge geht von alt nach neu. Die Einträge darunter sind nach Datum absteigend sortiert.
+
+### Aufgaben für 1.1.0
+
+- ✅ Ich habe die sechs Funktionen und Bewegungsskizzen implementiert. Die neuen Bedienelemente verwenden Deutsch oder Englisch.
+- ✅ Ich habe Tests für Wochenwechsel, Import, GPS-Filter und Pace ergänzt.
+- ⬜ Unabhängiges Review und Gerätetest von Upgrade, Offline-Stimme, GPS bei Displaysperre und Berechtigungsentzug stehen aus.
+
+Beim ersten Speichern übernimmt Room die Tage aus den bisherigen Einstellungen. Die Migration 2 → 3 ergänzt Plan und Verlauf ohne Löschen der Übungen. Vor einem Update exportiere ich die Daten. Bei Problemen nutze ich einen Korrekturbuild mit höherer Versionsnummer. Ein Downgrade auf die ältere Datenbankversion ist kein sicherer Rückweg.
+
 ## Technik
 
 - Kotlin
@@ -90,7 +105,7 @@ Neue Releases werden automatisiert erstellt und mit dem hinterlegten Release-Sch
 
 ## Datenschutz
 
-Tabataki benötigt für die lokale Nutzung kein Benutzerkonto und fordert derzeit keine zusätzlichen Android-Berechtigungen wie Standort, Kamera, Mikrofon oder Kontakte an.
+Ich nutze den Timer ohne Konto und ohne Standortfreigabe. Ausschließlich für GPS kann ich pro Lauf den genauen Standort erlauben. Die App misst dann über einen sichtbaren Android-Vordergrunddienst, auch bei gesperrtem Bildschirm. Sie speichert Strecke und Messdauer, keine Koordinaten. Für Ansagen nutzt sie eine installierte Offline-Stimme der Android-Sprachausgabe.
 
 Trainingsdaten und Einstellungen werden lokal auf dem Gerät gespeichert. Tabataki verwendet derzeit keinen eigenen Backend-Server für diese Daten und überträgt sie nicht an einen eigenen Online-Dienst.
 
@@ -144,6 +159,8 @@ If an older Tabataki version signed with the same release key is already install
 
 ## Features
 
+From 1.1.0, plans with W01 A/B/C through W12 A/B/C advance on completion. Use Routines to add JSON without replacing existing entries. Exports include private history. The timer offers offline speech, optional GPS and selected movement guides. History compares runs and first-set squat counts.
+
 - configurable interval timer
 - work, rest, and round settings
 - workout days and routines
@@ -155,6 +172,10 @@ If an older Tabataki version signed with the same release key is already install
 - multilingual user interface
 - dark, training-focused design
 - custom Tabataki app icon
+
+## Training plan from 1.1.0
+
+Open a JSON plan under Routines. Import adds missing days and history by ID and exercises by category and name. Exports include private history. Complete A/B/C weeks (W01 through W12) advance after completed sessions. History compares recent runs and optional first-set squat counts. Enable voice and per-run GPS on the timer screen. Selected exercises include animated guides.
 
 ## Technology
 
@@ -195,7 +216,7 @@ New releases are created automatically and signed with the configured release ke
 
 ## Privacy
 
-Tabataki does not require a user account for local use and currently does not request additional Android permissions such as location, camera, microphone, or contacts.
+No account or location permission is needed for the timer. Optional GPS uses precise location for the selected run via an Android foreground service, including when locked. Only distance and duration are stored, never coordinates. Voice cues use an installed offline Android voice.
 
 Training data and settings are stored locally on the device. Tabataki currently does not use its own backend server for this data and does not transmit it to its own online service.
 

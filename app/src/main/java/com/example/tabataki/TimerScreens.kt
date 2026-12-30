@@ -35,7 +35,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,20 +54,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import java.util.Locale
 
 @Composable
 fun TabataMainScreen(tabataState: TabataState) {
     val state = tabataState.currentState
 
-    LaunchedEffect(state) {
-        if (state != TimerState.IDLE && state != TimerState.DONE) {
-            while (tabataState.currentState != TimerState.IDLE && tabataState.currentState != TimerState.DONE) {
-                delay(1000L)
-                tabataState.tick()
-            }
-        }
+    val view = LocalView.current
+    DisposableEffect(view, state) {
+        val old = view.keepScreenOn
+        view.keepScreenOn = state != TimerState.IDLE && state != TimerState.DONE
+        onDispose { view.keepScreenOn = old }
     }
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -80,7 +81,7 @@ fun SettingsScreen(tabataState: TabataState) {
     fun str(key: String) = AppStrings.get(lang, key)
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(16.dp))
@@ -120,7 +121,17 @@ fun SettingsScreen(tabataState: TabataState) {
 
         Spacer(modifier = Modifier.height(8.dp))
         Text(str("timer"), fontSize = 36.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
-        Spacer(modifier = Modifier.height(32.dp))
+        if (tabataState.currentState == TimerState.DONE) {
+            Text(lang.word("Training beendet · siehe Verlauf", "Workout complete · see History"))
+        }
+        PlanShortcut(tabataState)
+        CoachControls(tabataState)
+        Button(
+            onClick = { tabataState.startTimer() },
+            modifier = Modifier.fillMaxWidth().height(62.dp),
+            enabled = tabataState.isManualMode || tabataState.activePlaylist.isNotEmpty()
+        ) { Text(str("start"), fontSize = 26.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.height(12.dp))
 
         if (tabataState.isManualMode) {
             TimeNumberSelector(str("work"), tabataState.manualWorkTime, lang) { tabataState.manualWorkTime = it }
@@ -130,7 +141,7 @@ fun SettingsScreen(tabataState: TabataState) {
             NumberSelector(str("rounds"), tabataState.manualTotalRounds) { tabataState.manualTotalRounds = it }
         } else {
             Card(
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -177,15 +188,7 @@ fun SettingsScreen(tabataState: TabataState) {
             modifier = Modifier.fillMaxWidth(0.8f).height(48.dp)
         ) { Text(str("feedback")) }
 
-        Spacer(modifier = Modifier.height(12.dp))
-        Button(
-            onClick = { tabataState.startTimer() },
-            modifier = Modifier.fillMaxWidth(0.8f).height(72.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            enabled = tabataState.isManualMode || tabataState.activePlaylist.isNotEmpty()
-        ) {
-            Text(str("start"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+
     }
 }
 
@@ -204,22 +207,29 @@ fun ActiveTimerScreen(tabataState: TabataState) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxWidth().weight(1.5f).background(bgColor),
+            modifier = Modifier.fillMaxWidth().weight(1.8f).background(bgColor).verticalScroll(rememberScrollState()).padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(tabataState.currentRoutineName.ifEmpty { " " }, fontSize = 32.sp, color = textColor, fontWeight = FontWeight.Black)
+            Text(tabataState.currentRoutineName.ifEmpty { " " }, fontSize = 25.sp, color = textColor, fontWeight = FontWeight.Black)
             Spacer(modifier = Modifier.height(16.dp))
             Text("${str("round")} ${tabataState.currentRound} / ${tabataState.currentTotalRounds}", fontSize = 24.sp, color = textColor, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(16.dp))
-            Text(if (tabataState.isPaused) str("pause") else label, fontSize = 48.sp, color = textColor, fontWeight = FontWeight.Black)
+            Text(if (tabataState.isPaused) str("pause") else label, fontSize = 34.sp, color = textColor, fontWeight = FontWeight.Black)
             Text(
                 text = String.format(Locale.US, "%02d:%02d", tabataState.timeLeft / 60, tabataState.timeLeft % 60),
-                fontSize = 96.sp,
+                fontSize = 72.sp,
                 color = textColor,
                 fontWeight = FontWeight.Light
             )
-            Spacer(modifier = Modifier.height(32.dp))
+            tabataState.run?.let { run ->
+                Text(when {
+                    run.unavailable -> lang.word("GPS nicht verfügbar", "GPS unavailable")
+                    run.measuring && run.meters == 0f -> lang.word("GPS · warte auf Strecke", "GPS · waiting for distance")
+                    else -> distance(run.meters)
+                }, color = textColor)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button(onClick = { tabataState.togglePause() }) {
                     Text(if (tabataState.isPaused) str("resume") else str("pause"), fontSize = 20.sp)
@@ -231,22 +241,13 @@ fun ActiveTimerScreen(tabataState: TabataState) {
         }
 
         if (!tabataState.isManualMode) {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surface),
-                contentPadding = PaddingValues(16.dp)
-            ) {
-                itemsIndexed(tabataState.activePlaylist) { index, routine ->
-                    val isCurrent = index == tabataState.currentRoutineIndex
-                    val isDone = index < tabataState.currentRoutineIndex
-                    val color = if (isCurrent) MaterialTheme.colorScheme.primary else if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("${index + 1}. ${routine.name}", color = color, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal)
-                        Text("${routine.work}s / ${routine.rest}s × ${routine.rounds}", color = color)
-                    }
-                }
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(12.dp)) {
+                val index = tabataState.currentRoutineIndex
+                val list = tabataState.activePlaylist
+                Text("${index + 1} / ${list.size}   " + (list.getOrNull(index + 1)?.let {
+                    lang.word("Danach · ", "Next · ") + it.name
+                } ?: lang.word("Letzte Übung", "Last exercise")), color = MaterialTheme.colorScheme.primary)
+                MovementGuide(tabataState.currentRoutineName, lang)
             }
         }
     }

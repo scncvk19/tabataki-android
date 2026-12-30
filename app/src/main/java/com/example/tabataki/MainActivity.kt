@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +26,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,22 +63,23 @@ fun CamoTheme(content: @Composable () -> Unit) {
 }
 
 class MainActivity : ComponentActivity() {
+    private val timer by viewModels<TabataState>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             CamoTheme {
-                TabatakiApp()
+                TabatakiApp(timer)
             }
         }
     }
 }
 
 @Composable
-private fun TabatakiApp() {
+private fun TabatakiApp(tabataState: TabataState) {
     val context = LocalContext.current
-    val tabataState = remember { TabataState(context.applicationContext) }
-    val routineRepo = remember { RoutineRepository(context.applicationContext) }
+    val routineRepo = tabataState.plans
     val dataStoreManager = remember { DataStoreManager(context.applicationContext) }
 
     val exerciseDb = remember { TabatakiDatabase.getDatabase(context.applicationContext) }
@@ -87,7 +90,7 @@ private fun TabatakiApp() {
     val currentExercises by exerciseDao.getAllExercises().collectAsState(initial = null)
     val coroutineScope = rememberCoroutineScope()
 
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val lang = tabataState.appLang
     fun str(key: String) = AppStrings.get(lang, key)
 
@@ -101,10 +104,6 @@ private fun TabatakiApp() {
                 )
             }
         }
-    }
-
-    DisposableEffect(tabataState) {
-        onDispose { tabataState.release() }
     }
 
     when (isOnboardingCompleted) {
@@ -169,12 +168,18 @@ private fun TabatakiApp() {
                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
+                            NavigationBarItem(
+                                icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                                label = { Text(lang.word("Verlauf", "History")) },
+                                selected = selectedTab == 3,
+                                onClick = { selectedTab = 3 }
+                            )
                         }
                     }
                 }
             }
         ) { innerPadding ->
-            val pagerState = rememberPagerState(pageCount = { 3 })
+            val pagerState = rememberPagerState(initialPage = selectedTab, pageCount = { 4 })
 
             LaunchedEffect(selectedTab) {
                 if (pagerState.currentPage != selectedTab) {
@@ -206,6 +211,7 @@ private fun TabatakiApp() {
                             selectedTab = 0
                         }
                     )
+                    3 -> JournalScreen(tabataState)
                     2 -> ExerciseCatalogScreen(
                         repo = exerciseRepo,
                         tabataState = tabataState,

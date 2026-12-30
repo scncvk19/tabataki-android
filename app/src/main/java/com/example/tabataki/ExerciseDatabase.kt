@@ -1,6 +1,8 @@
 package com.example.tabataki
 
 import android.content.Context
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -29,6 +31,9 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercises")
     fun getAllExercises(): Flow<List<Exercise>>
 
+    @Query("SELECT * FROM exercises")
+    suspend fun snapshot(): List<Exercise>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertExercises(exercises: List<Exercise>)
 
@@ -45,8 +50,9 @@ interface ExerciseDao {
     suspend fun deleteExercisesByCategory(category: String)
 }
 
-@Database(entities = [Exercise::class], version = 2, exportSchema = false)
+@Database(entities = [Exercise::class, Plan::class, Session::class], version = 3, exportSchema = false)
 abstract class TabatakiDatabase : RoomDatabase() {
+    abstract fun trainingDao(): TrainingDao
     abstract fun exerciseDao(): ExerciseDao
 
     companion object {
@@ -60,7 +66,15 @@ abstract class TabatakiDatabase : RoomDatabase() {
                     TabatakiDatabase::class.java,
                     "tabataki_database"
                 )
-                    .fallbackToDestructiveMigration()
+                    .addMigrations(object : Migration(2, 3) {
+                        override fun migrate(db: SupportSQLiteDatabase) {
+                            db.execSQL("CREATE TABLE Plan (id INTEGER NOT NULL PRIMARY KEY, json TEXT NOT NULL)")
+                            db.execSQL("""CREATE TABLE Session (
+                                id TEXT NOT NULL PRIMARY KEY, dayId TEXT NOT NULL, name TEXT NOT NULL,
+                                finished INTEGER NOT NULL, seconds INTEGER NOT NULL, meters INTEGER NOT NULL,
+                                gpsSeconds INTEGER NOT NULL, reps INTEGER)""")
+                        }
+                    })
                     .build()
                 INSTANCE = instance
                 instance
