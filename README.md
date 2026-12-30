@@ -21,7 +21,7 @@ Die App befindet sich weiterhin in Entwicklung, ist aber bereits als signierte A
 
 ## Download
 
-**Aktuelle Version:** `v1.0.15`  
+**Bisheriger Release:** `v1.0.15`  
 **APK:** `Tabataki-1.0.15.apk`
 
 - [Aktuellen Release öffnen](https://github.com/scncvk19/tabataki-android/releases/latest)
@@ -63,6 +63,8 @@ Wenn bereits eine ältere Tabataki-Version installiert ist, die mit demselben Re
 - ✅ Ich habe die sechs Funktionen und Bewegungsskizzen implementiert. Die neuen Bedienelemente verwenden Deutsch oder Englisch.
 - ✅ Ich habe Tests für Wochenwechsel, Import, GPS-Filter und Pace ergänzt.
 - ⬜ Unabhängiges Review und Gerätetest von Upgrade, Offline-Stimme, GPS bei Displaysperre und Berechtigungsentzug stehen aus.
+
+Für Tests nutze ich das separate Paket **Tabataki Preview** aus der Android-CI. Es hat einen eigenen Datenbereich und kann parallel zur Release-App installiert werden. Eine neue Preview kann einen anderen Debug-Schlüssel haben. Ich sichere meine Daten vor dem Entfernen der Preview.
 
 Beim ersten Speichern übernimmt Room die Tage aus den bisherigen Einstellungen. Die Migration 2 → 3 ergänzt Plan und Verlauf ohne Löschen der Übungen. Vor einem Update exportiere ich die Daten. Bei Problemen nutze ich einen Korrekturbuild mit höherer Versionsnummer. Ein Downgrade auf die ältere Datenbankversion ist kein sicherer Rückweg.
 
@@ -141,7 +143,7 @@ The app is still under development, but a signed Android APK is already availabl
 
 ## Download
 
-**Current version:** `v1.0.15`  
+**Previous release:** `v1.0.15`  
 **APK:** `Tabataki-1.0.15.apk`
 
 - [Open the latest release](https://github.com/scncvk19/tabataki-android/releases/latest)
@@ -158,8 +160,6 @@ f4e17894427e1be314f029ca92ed1a76e5f9b4f3a74914c2fb10932ddf12e388
 If an older Tabataki version signed with the same release key is already installed, the new APK can normally be installed directly as an update. Before uninstalling the app, exporting personal training data as JSON is recommended.
 
 ## Features
-
-From 1.1.0, plans with W01 A/B/C through W12 A/B/C advance on completion. Use Routines to add JSON without replacing existing entries. Exports include private history. The timer offers offline speech, optional GPS and selected movement guides. History compares runs and first-set squat counts.
 
 - configurable interval timer
 - work, rest, and round settings
