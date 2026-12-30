@@ -2,7 +2,7 @@
 
 **An Android interval timer for Tabata and HIIT workouts, with local training data and no account required.**
 
-[Latest release](https://github.com/scncvk19/tabataki-android/releases/latest) · [Issues](https://github.com/scncvk19/tabataki-android/issues) · [OWA Labs](https://www.owalab.tech/)
+**[Tabataki-1.1.2.apk](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.2/Tabataki-1.1.2.apk)** · [Latest release](https://github.com/scncvk19/tabataki-android/releases/latest) · [Issues](https://github.com/scncvk19/tabataki-android/issues) · [OWA Labs](https://www.owalab.tech/)
 
 <p><img src="https://www.owalab.tech/images/projects/tabataki/MainScreen.jpeg" alt="Tabataki – Startbildschirm und Intervall-Einstellungen" width="260"> <img src="https://www.owalab.tech/images/projects/tabataki/Tabata%20Timer.jpeg" alt="Tabataki – laufender Tabata-Timer" width="260"></p>
 
@@ -23,7 +23,13 @@ Oberfläche, Ansagen und die 195 mitgelieferten Übungen sind auf Deutsch, Engli
 
 **[Tabataki-1.1.2.apk herunterladen](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.2/Tabataki-1.1.2.apk)** · [Release 1.1.2](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.2) · Android 7.0 oder neuer
 
-Unter [GitHub Releases](https://github.com/scncvk19/tabataki-android/releases/latest) finde ich die jeweils veröffentlichte APK und ihre SHA-256-Prüfsumme. Ich wähle unter **Assets** die Datei mit der Endung **.apk**.
+Für das Update lade ich unter **Assets** die signierte Datei **Tabataki-1.1.2.apk** herunter. Das ZIP-Archiv **Source code** brauche ich für die Installation nicht.
+
+**SHA-256 laut GitHub Releases**
+
+```text
+cc674b3f35ab351e8d2e7e37480d8c3099a5b5be39bf947aabe3eb6feeb23a14
+```
 
 ### Auf 1.1.2 aktualisieren
 
@@ -111,9 +117,10 @@ Android-Cloud-Backups sowie die Übernahme von App-Daten über die von Android b
 
 ## Prüfstand für 1.1.2
 
-- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52825580184) hat nach dem Merge von PR 16 die 37 Unit-Tests, Android Lint und beide Debug-Builds erfolgreich abgeschlossen. Der Android-Test für den Hintergrundbetrieb wurde dabei nur kompiliert.
+- ✅ Der [Release-Build](https://github.com/scncvk19/tabataki-android/actions/runs/52830827488) hat die signierte APK für [Version 1.1.2](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.2) veröffentlicht. Der Versionscode ist `10102`.
+- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52830827256) hat für denselben Stand die 37 Unit-Tests, Android Lint und beide Debug-Builds erfolgreich abgeschlossen. Der Android-Test für den Hintergrundbetrieb wurde dabei nur kompiliert.
 - ✅ Im [Review von PR 16](https://github.com/scncvk19/tabataki-android/pull/16#pullrequestreview-6565369277) lief der Timer in der Simulation bei gesperrtem Display ohne GPS bis zum Ende. Die App zählte die Einheit einmal.
-- ⬜ Auf dem Handy prüfe ich das Update mit vorhandenen Daten und vergleiche die Endzeit bei gesperrtem Display je zehn Minuten mit und ohne GPS mit einer Stoppuhr. Ich prüfe Glocke, Ansage, Pause und Fortsetzen. Mit GPS kontrolliere ich die Strecke, ohne GPS erwarte ich keine Standortabfrage und keine Distanz.
+- ⬜ Auf dem Handy prüfe ich das Update mit vorhandenen Daten und vergleiche die Timerzeit bei gesperrtem Display mit einer Stoppuhr. Dafür trainiere ich jeweils zehn Minuten mit und ohne GPS. Ich prüfe Glocke, Ansage, Pause und Fortsetzen. Mit GPS kontrolliere ich die Strecke, ohne GPS erwarte ich keine Standortabfrage und keine Distanz.
 
 ## Feedback
 
@@ -141,7 +148,13 @@ The interface, voice cues and all 195 built-in exercises are available in German
 
 **[Download Tabataki-1.1.2.apk](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.2/Tabataki-1.1.2.apk)** · [Release 1.1.2](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.2) · Android 7.0 or later
 
-I can find the latest published APK and its SHA-256 digest on [GitHub Releases](https://github.com/scncvk19/tabataki-android/releases/latest). Under **Assets** I choose the file ending in **.apk**.
+To update the app, I download the signed **Tabataki-1.1.2.apk** file under **Assets**. I can skip the **Source code** archives.
+
+**SHA-256 reported by GitHub Releases**
+
+```text
+cc674b3f35ab351e8d2e7e37480d8c3099a5b5be39bf947aabe3eb6feeb23a14
+```
 
 ### Updating to 1.1.2
 
@@ -229,7 +242,8 @@ Android cloud backups and app-data transfer through Android's backup and device-
 
 ## Verification for 1.1.2
 
-- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52825580184) passed 37 unit tests and Android Lint and built both debug APKs after PR 16 merged. The Android background test was compiled only.
+- ✅ The [release workflow](https://github.com/scncvk19/tabataki-android/actions/runs/52830827488) published the signed APK for [version 1.1.2](https://github.com/scncvk19/tabataki-android/releases/tag/v1.1.2) with version code `10102`.
+- ✅ [Android CI](https://github.com/scncvk19/tabataki-android/actions/runs/52830827256) passed 37 unit tests and Android Lint and built both debug APKs for the same commit. The Android background test was compiled only.
 - ✅ In the [review of PR 16](https://github.com/scncvk19/tabataki-android/pull/16#pullrequestreview-6565369277), a simulated workout finished with the screen locked and GPS off. It was recorded once.
 - ⬜ On a phone I will check the update with existing data and compare two ten-minute locked-screen workouts against a stopwatch, once with GPS and once without. I will check bells, voice cues, pause and resume. With GPS I will verify the distance. Without GPS I expect no location prompt and no recorded distance.
 
