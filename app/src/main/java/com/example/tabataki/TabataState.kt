@@ -132,18 +132,35 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         currentRound = 1
         isPaused = false
         onPhase()
+        launchClock()
+    }
+
+    private fun launchClock() {
         clock = viewModelScope.launch {
-            var next = SystemClock.elapsedRealtime() + 1000
-            while (currentState != TimerState.DONE && currentState != TimerState.IDLE) {
-                delay((next - SystemClock.elapsedRealtime()).coerceAtLeast(1))
-                if (!isPaused) tick()
-                next += 1000
-            }
+            runWorkoutClock(
+                now = SystemClock::elapsedRealtime,
+                sleep = { delay(it) },
+                active = { !isPaused && currentState != TimerState.DONE && currentState != TimerState.IDLE },
+                pause = ::pauseTimer,
+                tick = ::tick
+            )
         }
     }
 
+    fun onBackground() {
+        if (run?.foreground != true) pauseTimer()
+    }
+
+    private fun pauseTimer() {
+        if (isPaused || currentState == TimerState.IDLE || currentState == TimerState.DONE) return
+        isPaused = true
+        clock?.cancel()
+        coach.silence()
+        onPhase()
+    }
+
     private fun onPhase() {
-        run?.measure(!isPaused && (isManualMode || currentRoutineIndex in runRange))
+        run?.updateState(running = !isPaused, inRunBlock = isManualMode || currentRoutineIndex in runRange)
         if (isPaused || !speech || isManualMode) return
         if (currentState == TimerState.PREPARE) coach.say(appLang, currentRoutineName)
         if (currentRoutineName.startsWith("Joggen ·")) {
@@ -172,9 +189,10 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     }
 
     fun togglePause() {
-        isPaused = !isPaused
-        if (isPaused) coach.silence()
+        if (!isPaused) return pauseTimer()
+        isPaused = false
         onPhase()
+        launchClock()
     }
 
     fun stopTimer() {

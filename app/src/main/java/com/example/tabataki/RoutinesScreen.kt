@@ -69,7 +69,7 @@ import java.util.UUID
 fun rememberPlanImport(
     repo: RoutineRepository,
     lang: Language,
-    afterImport: () -> Unit = {}
+    afterImport: (WorkoutDay) -> Unit = {}
 ): ManagedActivityResultLauncher<String, Uri?> {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -84,8 +84,8 @@ fun rememberPlanImport(
                 }
                 repo.importFromJson(json)
             }.onSuccess {
-                message(lang.word("Neue Einträge · ", "New entries · ") + it)
-                afterImport()
+                message(lang.word("Neue Einträge · ", "New entries · ") + it.added)
+                it.next?.let(afterImport)
             }
                 .onFailure { message(lang.word("Import fehlgeschlagen. Bitte Datei prüfen.", "Import failed. Check file.")) }
         }
@@ -124,7 +124,7 @@ fun RoutinesScreen(
     ) { uri ->
         if (uri != null) scope.launch {
             runCatching {
-                val json = repo.exportToJson()
+                val json = if (failed) repo.exportRawPlan() else repo.exportToJson()
                 withContext(Dispatchers.IO) {
                     checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(json) }
                 }
@@ -136,8 +136,15 @@ fun RoutinesScreen(
     val importLauncher = rememberPlanImport(repo, lang)
     if (!ready) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(if (failed) lang.word("Speicherfehler. Daten prüfen.", "Storage error. Check data.")
-                 else lang.word("Lade Trainingsplan …", "Loading plan …"))
+            if (failed) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(lang.word("Speicherfehler. Du kannst die zuletzt gespeicherte Tagesliste unverändert sichern.",
+                        "Storage error. You can save the last stored day list without changes."))
+                    Button(onClick = { exportLauncher.launch("tabataki_original.json") }) {
+                        Text(lang.word("Originaldaten sichern", "Save original data"))
+                    }
+                }
+            } else Text(lang.word("Lade Trainingsplan …", "Loading plan …"))
         }
         return
     }

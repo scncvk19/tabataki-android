@@ -31,7 +31,9 @@ fun PlanShortcut(state: TabataState) {
     val lang = state.appLang
     val ready by state.plans.ready.collectAsState()
     val open = rememberPlanImport(state.plans, lang) {
-        progress(state.plans.daysFlow.value, history.orEmpty())?.next?.let(state::applyPlaylist)
+        if (state.currentState == TimerState.IDLE || state.currentState == TimerState.DONE) {
+            state.applyPlaylist(it)
+        }
     }
     if (days.isEmpty() && ready) {
         OutlinedButton(onClick = { open.launch("application/json") }) {

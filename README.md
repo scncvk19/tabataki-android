@@ -62,7 +62,12 @@ Wenn bereits eine ältere Tabataki-Version installiert ist, die mit demselben Re
 
 - ✅ Ich habe die sechs Funktionen und Bewegungsskizzen implementiert. Die neuen Bedienelemente verwenden Deutsch oder Englisch. Vor dem Speichern begrenze ich die kompakte Tagesliste auf 1,5 MB.
 - ✅ Ich habe Tests für Wochenwechsel, Import, GPS-Filter und Pace ergänzt.
-- ⬜ Unabhängiges Review und Gerätetest von Upgrade, Offline-Stimme, GPS bei Displaysperre und Berechtigungsentzug stehen aus.
+- ✅ Ich habe die beiden Einwände aus [Review #11](https://github.com/scncvk19/tabataki-android/pull/11#pullrequestreview-6563403254) bearbeitet und Tests für Zeitlücken und alte JSON-Daten ergänzt.
+- ⬜ Erneute unabhängige Prüfung und Praxistest von Upgrade, Offline-Stimme, GPS bei Displaysperre und Berechtigungsentzug stehen aus.
+
+Wenn die App ohne aktiven GPS-Dienst in den Hintergrund wechselt, pausiert mein Training. Mit GPS hält die App die CPU auch beim Aufwärmen bis zu 90 Minuten am Stück wach. Bei Pause, Abbruch oder Ende gibt sie die Sperre frei. Liegen mehr als zwei Sekunden zwischen Timeraufrufen, pausiert die Einheit. Ich setze sie bewusst fort. Die Lücke zählt weder für die Trainingszeit noch für die Pace.
+
+Beim Einlesen der Tagesliste aus 1.0.15 wandelt die App Zahlen in Textform um, ergänzt fehlende Übungslisten und leere Namen und vergibt für doppelte IDs stabile Ersatzwerte. Die Originaldaten bleiben erhalten. Bei einem Lesefehler kann ich unter **Routinen → Originaldaten sichern** die gespeicherte Tagesliste als Rohtext exportieren. Neue Importe bleiben streng geprüft.
 
 Für Tests nutze ich das separate Paket **Tabataki Preview** aus der Android-CI. Es hat einen eigenen Datenbereich und kann parallel zur Release-App installiert werden. Eine neue Preview kann einen anderen Debug-Schlüssel haben. Ich sichere meine Daten vor dem Entfernen der Preview.
 
@@ -107,7 +112,7 @@ Neue Releases werden automatisiert erstellt und mit dem hinterlegten Release-Sch
 
 ## Datenschutz
 
-Ich nutze den Timer ohne Konto und ohne Standortfreigabe. Ausschließlich für GPS kann ich pro Lauf den genauen Standort erlauben. Die App misst dann über einen sichtbaren Android-Vordergrunddienst, auch bei gesperrtem Bildschirm. Sie speichert Strecke und Messdauer, keine Koordinaten. Für Ansagen nutzt sie eine installierte Offline-Stimme der Android-Sprachausgabe.
+Ich nutze den Timer ohne Konto und ohne Standortfreigabe. Ausschließlich für GPS kann ich pro Lauf den genauen Standort erlauben. Die App misst dann über einen Android-Vordergrunddienst, auch bei gesperrtem Bildschirm. Ab Android 13 kann die Benachrichtigung in der Leiste fehlen. Sie speichert Strecke und Messdauer, keine Koordinaten. Für Ansagen nutzt sie eine installierte Offline-Stimme der Android-Sprachausgabe.
 
 Trainingsdaten und Einstellungen werden lokal auf dem Gerät gespeichert. Tabataki verwendet derzeit keinen eigenen Backend-Server für diese Daten und überträgt sie nicht an einen eigenen Online-Dienst.
 
@@ -176,6 +181,8 @@ If an older Tabataki version signed with the same release key is already install
 ## Training plan from 1.1.0
 
 Open a JSON plan under Routines. Import adds missing days and history by ID and exercises by category and name. Exports include private history. Complete A/B/C weeks (W01 through W12) advance after completed sessions. History compares recent runs and optional first-set squat counts. Enable voice and per-run GPS on the timer screen. Selected exercises include animated guides.
+
+Without an active GPS service the timer pauses in the background. During GPS workouts a partial wake lock keeps the CPU awake for up to 90 minutes at a time. Gaps over two seconds pause the timer until manual resume. Old stored day lists are normalized separately from new imports. If loading fails, use **Routines → Save original data** to export the raw day list.
 
 ## Technology
 

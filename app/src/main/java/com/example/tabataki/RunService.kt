@@ -11,6 +11,7 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.os.PowerManager
 import androidx.compose.runtime.*
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -26,6 +27,11 @@ class RunTracker {
     var seconds by mutableIntStateOf(0)
         private set
     var unavailable by mutableStateOf(false)
+    var foreground = false
+        private set
+    var running = false
+        private set
+    private var lastTick = 0L
     var measuring by mutableStateOf(false)
         private set
     private var anchor: Location? = null
@@ -33,23 +39,30 @@ class RunTracker {
     private var refresh: (() -> Unit)? = null
 
     fun attach(callback: (() -> Unit)?) {
+        foreground = callback != null
         refresh = callback
         callback?.invoke()
     }
 
-    fun measure(enabled: Boolean) {
-        if (measuring == enabled) return
+    fun updateState(running: Boolean, inRunBlock: Boolean) {
+        val enabled = running && inRunBlock
+        if (this.running == running && measuring == enabled) return
+        this.running = running
         measuring = enabled
+        lastTick = SystemClock.elapsedRealtime()
         anchor = null
         since = SystemClock.elapsedRealtimeNanos()
         refresh?.invoke()
     }
 
     fun tick() {
+        lastTick = SystemClock.elapsedRealtime()
         if (measuring) seconds++
     }
 
     fun fix(point: Location) {
+        // A queued location may arrive before the first timer callback after sleep.
+        if (SystemClock.elapsedRealtime() - lastTick > MAX_TICK_GAP_MS) return
         if (!measuring || !point.hasAccuracy() || point.accuracy > 25f ||
             point.elapsedRealtimeNanos < since) return
         val last = anchor
@@ -73,7 +86,9 @@ class RunService : Service(), LocationListener {
         fun start(context: Context, tracker: RunTracker) {
             active = tracker
             try {
-                ContextCompat.startForegroundService(context, Intent(context, RunService::class.java))
+                // Only launched from the visible start button. Promote after checking
+                // the owner and permission so a cancelled start can stop safely.
+                checkNotNull(context.startService(Intent(context, RunService::class.java)))
             } catch (_: RuntimeException) {
                 tracker.unavailable = true
                 active = null
@@ -81,7 +96,7 @@ class RunService : Service(), LocationListener {
         }
 
         fun finish(context: Context, tracker: RunTracker) {
-            tracker.measure(false)
+            tracker.updateState(running = false, inRunBlock = false)
             if (active === tracker) {
                 active = null
                 context.stopService(Intent(context, RunService::class.java))
@@ -91,10 +106,27 @@ class RunService : Service(), LocationListener {
 
     private val manager by lazy { getSystemService(LocationManager::class.java) }
     private var owner: RunTracker? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    private fun releaseCpu() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
+    }
+
+    private fun keepCpuAwake(running: Boolean) {
+        if (!running) return releaseCpu()
+        if (wakeLock?.isHeld == true) return
+        val power = getSystemService(PowerManager::class.java) ?: return
+        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Tabataki:GPS").apply {
+            setReferenceCounted(false)
+            acquire(90L * 60 * 1000)
+        }
+    }
 
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        releaseCpu()
         owner?.attach(null)
         owner = active
         val tracker = owner
@@ -128,6 +160,8 @@ class RunService : Service(), LocationListener {
 
     private fun update(tracker: RunTracker) {
         try {
+            // The workout also needs the clock during warm-up and cooldown.
+            keepCpuAwake(tracker.running)
             val gps = manager ?: error("No location provider")
             gps.removeUpdates(this)
             if (tracker.measuring) {
@@ -148,6 +182,7 @@ class RunService : Service(), LocationListener {
     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
 
     override fun onDestroy() {
+        releaseCpu()
         owner?.attach(null)
         runCatching { manager?.removeUpdates(this) }
         super.onDestroy()

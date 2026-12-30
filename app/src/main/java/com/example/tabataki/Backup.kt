@@ -103,3 +103,32 @@ fun Backup.additions(existing: List<WorkoutDay>, catalog: List<Exercise>): Backu
     val keys = catalog.mapTo(mutableSetOf()) { it.key() }
     return copy(days = days.filter { ids.add(it.id) }, exercises = exercises.filter { keys.add(it.key()) })
 }
+
+// Only the old SharedPreferences array used the permissive 1.0.15 format.
+// Keep the original text untouched and generate stable keys even before a first save.
+internal fun decodeLegacyDays(text: String, unnamed: String): List<WorkoutDay> {
+    fun JSONArray.withKeys(): List<Pair<String, JSONObject>> {
+        val entries = objects { it }
+        val reserved = entries.mapTo(mutableSetOf()) { it.optString("id") }
+        val seen = mutableSetOf<String>()
+        return entries.mapIndexed { index, item ->
+            val old = item.optString("id")
+            val id = if (old.isNotBlank() && seen.add(old)) old else {
+                var replacement = "legacy-$index"
+                while (!reserved.add(replacement)) replacement += "-"
+                replacement
+            }
+            id to item
+        }
+    }
+
+    return JSONArray(text).withKeys().map { (id, day) ->
+        val routines = day.array("routines").withKeys().map { (key, item) ->
+            Routine(key, item.optString("name").ifBlank { unnamed },
+                item.getInt("work").coerceAtLeast(1),
+                item.getInt("rest").coerceAtLeast(0),
+                item.getInt("rounds").coerceAtLeast(1))
+        }
+        WorkoutDay(id, day.optString("name").ifBlank { unnamed }, routines.toMutableList())
+    }
+}

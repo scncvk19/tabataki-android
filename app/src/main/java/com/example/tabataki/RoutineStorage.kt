@@ -16,6 +16,8 @@ import kotlinx.coroutines.sync.withLock
 data class Routine(val id: String, var name: String, var work: Int, var rest: Int, var rounds: Int)
 data class WorkoutDay(val id: String, var name: String, val routines: MutableList<Routine>)
 
+data class ImportResult(val added: Int, val next: WorkoutDay?)
+
 class RoutineRepository(context: Context, private val scope: CoroutineScope) {
     private val db = TabatakiDatabase.getDatabase(context)
     private val dao = db.trainingDao()
@@ -25,13 +27,25 @@ class RoutineRepository(context: Context, private val scope: CoroutineScope) {
     val ready = MutableStateFlow(false)
     val failed = MutableStateFlow(false)
 
+    private val legacy = context.getSharedPreferences("tabataki_routines", Context.MODE_PRIVATE)
+
+    private fun legacyText() = legacy.getString("workout_days_json", null)
+
+    suspend fun exportRawPlan(): String = lock.withLock {
+        withContext(Dispatchers.IO) { checkNotNull(dao.plan() ?: legacyText()) }
+    }
+
     init {
         scope.launch {
             try {
                 days.value = withContext(Dispatchers.IO) {
-                    val stored = dao.plan() ?: context.getSharedPreferences("tabataki_routines", Context.MODE_PRIVATE)
-                        .getString("workout_days_json", "[]") ?: "[]"
-                    decodeBackup(stored).days.distinctBy { it.id }
+                    val stored = dao.plan()
+                    if (stored != null) {
+                        decodeBackup(stored).days
+                    } else {
+                        val unnamed = if (java.util.Locale.getDefault().language == "de") "Unbenannt" else "Unnamed"
+                        decodeLegacyDays(legacyText() ?: "[]", unnamed)
+                    }
                 }
                 ready.value = true
             } catch (e: Exception) {
@@ -76,7 +90,7 @@ class RoutineRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    suspend fun importFromJson(json: String): Int {
+    suspend fun importFromJson(json: String): ImportResult {
         check(ready.value)
         ready.value = false
         try {
@@ -85,17 +99,18 @@ class RoutineRepository(context: Context, private val scope: CoroutineScope) {
                 val backup = withContext(Dispatchers.IO) { decodeBackup(json) }
                 // A tab switch must not leave the in-memory plan stale after commit.
                 withContext(NonCancellable) {
-                    val (merged, count) = db.withTransaction {
+                    val (merged, summary) = db.withTransaction {
                         val catalog = db.exerciseDao()
                         val extra = backup.additions(days.value, catalog.snapshot())
                         val result = days.value + extra.days
                         dao.save(planForStorage(result))
                         catalog.insertExercises(extra.exercises)
                         val inserted = dao.add(extra.history).count { it != -1L }
-                        result to (extra.days.size + extra.exercises.size + inserted)
+                        val next = progress(result, dao.sessions())?.next
+                        result to ImportResult(extra.days.size + extra.exercises.size + inserted, next)
                     }
                     days.value = merged
-                    count
+                    summary
                 }
             }
         } finally {
