@@ -145,6 +145,7 @@ class ExerciseTextsTest {
             "left hook" to "Mit gebeugtem linken Arm den Haken schlagen.", "right hook" to "Mit gebeugtem rechten Arm den Haken schlagen.",
             "left uppercut" to "Mit der linken Hand von unten nach oben schlagen.",
             "right uppercut" to "Mit der rechten Hand von unten nach oben schlagen.",
+            "step back" to "Mit einem Schritt nach hinten aus der Reichweite gehen.",
             "low jab" to "In die Knie gehen und mit der Führhand gerade zum Körper schlagen.",
             "low cross" to "In die Knie gehen und mit der Schlaghand gerade zum Körper schlagen.",
             "body shot" to "In die Knie gehen und zum Körper schlagen.", "head shot" to "Zum Kopf schlagen.")
@@ -162,6 +163,9 @@ class ExerciseTextsTest {
             "Rechter Haken – Cross" to "right hook,cross", "Linker Haken" to "left hook", "Cross – Haken links" to "cross,left hook",
             "Haken links – Haken rechts" to "left hook,right hook", "Jab – rechter Aufwärtshaken – linker Haken" to "jab,right uppercut,left hook",
             "Jab – Aufwärtshaken links" to "jab,left uppercut", "Left hook – Cross" to "left hook,cross", "Gancho derecho" to "right hook",
+            "Haken L – Haken R" to "left hook,right hook", "Haken R" to "right hook", "Aufwärtshaken L" to "left uppercut",
+            "L Haken – R Haken" to "left hook,right hook", "Cross – Haken R · raus" to "cross,right hook", "Jab – Cross L/R" to "jab,cross",
+            "Doppeljab · seitlich" to "jab,jab,angle", "Jab · Schritt raus" to "jab,step back", "Jab · direkt zurück" to "jab",
             "Konter · Winkel raus" to "counter,angle", "Jab · Slip · Cross" to "jab,slip,cross",
             "Slip · Cross – Haken" to "slip,cross,lead hook", "Jab – Aufwärtshaken" to "jab,uppercut",
             "Aufwärtshaken – Cross" to "lead uppercut,cross", "Haken · Pivot · Jab" to "lead hook,pivot,jab",
@@ -190,7 +194,8 @@ class ExerciseTextsTest {
 
     @Test fun uncertainNamesShowNoForeignSketchOrInstruction() {
         listOf("Zähne putzen", "Combate libre", "In die Hocke gehen", "Bizeps lösen", "Cross – Kick", "Jab – Cross – Ausweichen", "Jab · Clinch · Cross",
-            "Haken – rechts – Haken", "Linker und rechter Haken", "Jab rechts", "Jab – Körper – Kopf", "Block", "Pivot", "Trinken · bereit", "Trinken · wechseln", "Pause · wechseln",
+            "Haken – rechts – Haken", "Linker und rechter Haken", "Jab rechts", "Jab R", "Jab – Cross L",
+            "Haken L/R", "Aufwärtshaken L/R", "Haken – R – Haken", "Jab · Schritt · Cross", "Jab · Slip seitlich", "Jab – Körper – Kopf", "Block", "Pivot", "Trinken · bereit", "Trinken · wechseln", "Pause · wechseln",
             "Ruhig ausatmen", "Locker in Bewegung", "Optional zügiger", "Locker zurück", "Cross Training", "Wall Push-ups", "Single Leg Glute Bridge", "Einbeiniges Wadenheben",
             "Kettlebell Rudern aufrecht", "Knieheben im Hang", "Split Squat", "Crosstraining", "Seitliches Beinheben",
             "Plank Jacks", "Rumänisches Kreuzheben", "Runden zählen", "Atmen · Pause").forEach { name ->

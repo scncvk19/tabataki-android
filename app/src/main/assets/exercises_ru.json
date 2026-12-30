@@ -231,7 +231,8 @@
     "left hook": ["Boxing: left hook", "Проведите хук согнутой левой рукой."],
     "right hook": ["Boxing: right hook", "Проведите хук согнутой правой рукой."],
     "left uppercut": ["Boxing: left uppercut", "Ударьте снизу вверх левой рукой."],
-    "right uppercut": ["Boxing: right uppercut", "Ударьте снизу вверх правой рукой."]
+    "right uppercut": ["Boxing: right uppercut", "Ударьте снизу вверх правой рукой."],
+    "step back": ["Boxing: step back", "Шагните назад, выйдя из зоны досягаемости."]
   },
   "terms": {
     "ALL": "ВСЕ",

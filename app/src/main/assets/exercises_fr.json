@@ -231,7 +231,8 @@
     "left hook": ["Boxing: left hook", "Lancez un crochet du bras gauche plié."],
     "right hook": ["Boxing: right hook", "Lancez un crochet du bras droit plié."],
     "left uppercut": ["Boxing: left uppercut", "Frappez de bas en haut avec la main gauche."],
-    "right uppercut": ["Boxing: right uppercut", "Frappez de bas en haut avec la main droite."]
+    "right uppercut": ["Boxing: right uppercut", "Frappez de bas en haut avec la main droite."],
+    "step back": ["Boxing: step back", "Faites un pas en arrière pour sortir de la distance."]
   },
   "terms": {
     "ALL": "TOUS",

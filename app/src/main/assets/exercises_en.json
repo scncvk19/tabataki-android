@@ -36,6 +36,7 @@
     "left hook": ["Boxing: left hook", "Hook with the left arm bent."],
     "right hook": ["Boxing: right hook", "Hook with the right arm bent."],
     "left uppercut": ["Boxing: left uppercut", "Punch upwards with the left hand."],
-    "right uppercut": ["Boxing: right uppercut", "Punch upwards with the right hand."]
+    "right uppercut": ["Boxing: right uppercut", "Punch upwards with the right hand."],
+    "step back": ["Boxing: step back", "Step back out of range."]
   }
 }

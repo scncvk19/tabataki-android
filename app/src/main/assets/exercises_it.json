@@ -231,7 +231,8 @@
     "left hook": ["Boxing: left hook", "Porta un gancio con il braccio sinistro piegato."],
     "right hook": ["Boxing: right hook", "Porta un gancio con il braccio destro piegato."],
     "left uppercut": ["Boxing: left uppercut", "Colpisci dal basso verso l'alto con la mano sinistra."],
-    "right uppercut": ["Boxing: right uppercut", "Colpisci dal basso verso l'alto con la mano destra."]
+    "right uppercut": ["Boxing: right uppercut", "Colpisci dal basso verso l'alto con la mano destra."],
+    "step back": ["Boxing: step back", "Fai un passo indietro per uscire dalla distanza."]
   },
   "terms": {
     "ALL": "TUTTI",

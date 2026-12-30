@@ -14,7 +14,7 @@ private val words = mapOf(
     "pivot" to "pivot|пивот",
     "block" to "block|blocken|blocco|bloc|blok|bloqueo|блок",
     "feint" to "finte|finten|feint|finta|feinte|финт",
-    "angle" to "winkel|angle|ángulo|angolo|açı|угол",
+    "angle" to "seitlich|winkel|angle|ángulo|angolo|açı|угол",
     "counter" to "konter|kontern|counter|contra|contre|kontra|контратака",
     "body shot" to "körper",
     "head shot" to "kopf"
@@ -28,17 +28,20 @@ private val sidesBefore = mapOf("linker" to "left", "linken" to "left", "left" t
     "rechter" to "right", "rechten" to "right", "right" to "right", "sağ" to "right", "правый" to "right")
 private val sidesBehind = mapOf("izquierdo" to "left", "gauche" to "left", "sinistro" to "left",
     "derecho" to "right", "droit" to "right", "destro" to "right")
-private val sidesAround = mapOf("links" to "left", "rechts" to "right")
+private val sidesAround = mapOf("links" to "left", "rechts" to "right", "l" to "left", "r" to "right")
 private val sided = mapOf("lead hook" to "hook", "uppercut" to "uppercut")
+
+private val steps = setOf("schritt", "step")
+private val stepsBack = setOf("raus", "zurück", "out", "back")
 
 // Words that do not change the movement.
 private val neutral = ("hoch|high|raus|zurück|zügig|schnell|locker|sauber|langsam|distanz|halten|minute|minuten|min|sekunden|sek|runde|runden|" +
-    "x|l|r|je|pro|seite|und|dann|and|then|y|et|e|ve|и").split("|").toSet()
+    "direkt|sofort|x|je|pro|seite|und|dann|and|then|y|et|e|ve|и").split("|").toSet()
 
 private val straight = setOf("jab", "cross")
 private val sidedPunches = listOf("left", "right").flatMap { side -> sided.values.map { "$side $it" } }.toSet()
 private val punches = straight + sidedPunches + setOf("lead hook", "uppercut", "low jab", "low cross", "counter")
-internal val boxingMovements = words.values.toSet() + sidedPunches + setOf("low jab", "low cross", "lead uppercut")
+internal val boxingMovements = words.values.toSet() + sidedPunches + setOf("low jab", "low cross", "lead uppercut", "step back")
 
 // Null: no boxing combination. Empty: a combination that is not fully understood.
 internal fun boxingActions(text: String): List<String>? {
@@ -46,29 +49,46 @@ internal fun boxingActions(text: String): List<String>? {
     var unknown = false
     val parts = text.trim().split(" ")
     fun isSided(i: Int) = words[parts.getOrNull(i)] in sided
-    // Index of the punch that a side word belongs to. Null if it is not clear.
-    fun target(i: Int): Int? = when (parts[i]) {
-        in sidesBefore -> (i + 1).takeIf(::isSided)
-        in sidesBehind -> (i - 1).takeIf(::isSided)
-        in sidesAround -> when {
-            !isSided(i - 1) -> (i + 1).takeIf(::isSided)
-            // "Haken rechts Haken" could mean either one.
-            isSided(i + 1) && parts.getOrNull(i + 2) !in sidesAround -> null
-            else -> i - 1
-        }
-        else -> null
-    }
-    val sides = parts.indices.mapNotNull { i -> target(i)?.let { it to i } }.groupBy({ it.first }, { it.second })
+    // Side of each hook and uppercut, and the side words that were understood. Anything unclear stays unknown.
+    val sides = mutableMapOf<Int, String>()
+    val used = mutableSetOf<Int>()
     parts.forEachIndexed { i, word ->
-        val side = sides[i]?.singleOrNull()?.let { sidesBefore[parts[it]] ?: sidesBehind[parts[it]] ?: sidesAround[parts[it]] }
-        val action = words[word]?.let { if (side == null) it else "$side ${sided[it]}" }
+        // "Jab - Cross L/R" repeats the combination on both sides. "Haken L/R" does not say which hand.
+        if (word == "l" && parts.getOrNull(i + 1) == "r" && !isSided(i - 1)) used += listOf(i, i + 1)
+        if (i in used) return@forEachIndexed
+        val target = when (word) {
+            in sidesBefore -> i + 1
+            in sidesBehind -> i - 1
+            in sidesAround -> when {
+                !isSided(i - 1) || i - 1 in sides -> i + 1
+                // "Haken rechts Haken" could mean either one.
+                isSided(i + 1) && parts.getOrNull(i + 2) !in sidesAround -> return@forEachIndexed
+                else -> i - 1
+            }
+            else -> return@forEachIndexed
+        }
+        if (isSided(target) && target !in sides) {
+            sides[target] = sidesBefore[word] ?: sidesBehind[word] ?: sidesAround.getValue(word)
+            used += i
+        }
+    }
+    parts.forEachIndexed { i, word ->
+        val action = words[word]?.let { punch -> sides[i]?.let { "$it ${sided[punch]}" } ?: punch }
         when {
             word == "doppeljab" || action == "jab" && parts.getOrNull(i - 1) in doubles -> repeat(2) { actions += "jab" }
+            // After a slip or a hook, "seitlich" could describe the punch or the slip instead of a step.
+            word == "seitlich" && actions.lastOrNull() !in straight && parts.getOrNull(i - 1) !in steps -> unknown = true
             action != null -> actions += action
             // "low" belongs to the straight punch before it.
             word in low && actions.lastOrNull() in straight -> actions += "low " + actions.removeAt(actions.lastIndex)
             word in doubles && words[parts.getOrNull(i + 1)] == "jab" -> Unit
-            sides.values.any { it.singleOrNull() == i } -> Unit
+            i in used -> Unit
+            // "Schritt raus" is footwork, a single "raus" only ends the combination.
+            word in steps -> when (parts.getOrNull(i + 1)) {
+                in stepsBack -> actions += "step back"
+                "seitlich" -> Unit
+                else -> unknown = true
+            }
             word in neutral || word.all { it.isDigit() } -> Unit
             else -> unknown = true
         }

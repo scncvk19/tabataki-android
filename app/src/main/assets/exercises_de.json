@@ -231,7 +231,8 @@
     "left hook": ["Boxing: left hook", "Mit gebeugtem linken Arm den Haken schlagen."],
     "right hook": ["Boxing: right hook", "Mit gebeugtem rechten Arm den Haken schlagen."],
     "left uppercut": ["Boxing: left uppercut", "Mit der linken Hand von unten nach oben schlagen."],
-    "right uppercut": ["Boxing: right uppercut", "Mit der rechten Hand von unten nach oben schlagen."]
+    "right uppercut": ["Boxing: right uppercut", "Mit der rechten Hand von unten nach oben schlagen."],
+    "step back": ["Boxing: step back", "Mit einem Schritt nach hinten aus der Reichweite gehen."]
   },
   "terms": {
     "ALL": "ALLE",

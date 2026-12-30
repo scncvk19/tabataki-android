@@ -231,7 +231,8 @@
     "left hook": ["Boxing: left hook", "Bükülü sol kolunla kroşe at."],
     "right hook": ["Boxing: right hook", "Bükülü sağ kolunla kroşe at."],
     "left uppercut": ["Boxing: left uppercut", "Sol elinle aşağıdan yukarı vur."],
-    "right uppercut": ["Boxing: right uppercut", "Sağ elinle aşağıdan yukarı vur."]
+    "right uppercut": ["Boxing: right uppercut", "Sağ elinle aşağıdan yukarı vur."],
+    "step back": ["Boxing: step back", "Bir adım geri atarak mesafeden çık."]
   },
   "terms": {
     "ALL": "TÜMÜ",
