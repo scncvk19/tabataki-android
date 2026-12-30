@@ -22,7 +22,8 @@ enum class TimerState { IDLE, PREPARE, WORK, REST, DONE }
 class TabataState(private val context: Application) : AndroidViewModel(context) {
     val plans = RoutineRepository(context, viewModelScope)
     val journal = TabatakiDatabase.getDatabase(context).trainingDao()
-    val exercises = TabatakiDatabase.getDatabase(context).exerciseDao().getAllExercises()
+    var exercises by mutableStateOf<kotlin.collections.List<Exercise>>(emptyList())
+        private set
     val coach = Coach(context)
     var run by mutableStateOf<RunTracker?>(null)
         private set
@@ -86,12 +87,15 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
     val currentRoutineName: String get() = if (isManualMode) AppStrings.get(appLang, "custom") else activePlaylist.getOrNull(currentRoutineIndex)?.name ?: " "
 
     // Shown and spoken name. Plans keep the stored name.
-    val displayName: String get() = if (isManualMode) currentRoutineName else ExerciseTexts.name(appLang, currentRoutineName)
+    val displayName: String get() = if (isManualMode) currentRoutineName else ExerciseTexts.name(appLang, currentRoutineName, exercises)
 
     private val bell = Bell(context)
 
     init {
         viewModelScope.launch { ExerciseTexts.load(context) }
+        viewModelScope.launch {
+            TabatakiDatabase.getDatabase(context).exerciseDao().getAllExercises().collect { exercises = it }
+        }
     }
 
     override fun onCleared() {
@@ -161,7 +165,8 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
         onPhase()
     }
 
-    private fun onPhase(afterBell: Boolean = false) {
+    private fun onPhase() {
+        val afterBell = bell.ringing
         run?.updateState(running = !isPaused, inRunBlock = isManualMode || currentRoutineIndex in runRange)
         if (isPaused || !speech || isManualMode) return
         if (currentState == TimerState.PREPARE) coach.say(appLang, displayName, afterBell)
@@ -248,7 +253,7 @@ class TabataState(private val context: Application) : AndroidViewModel(context) 
                 }
                 else -> return
             }
-            if (currentState != TimerState.DONE) onPhase(afterBell = true)
+            if (currentState != TimerState.DONE) onPhase()
         }
     }
 }

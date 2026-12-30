@@ -206,7 +206,15 @@
     "cross": ["Cross", "Die Schlaghand gerade vorstoßen, die Hüfte mitdrehen und in die Deckung zurückziehen."],
     "jab-cross": ["Jab und Cross", "Erst mit der Führhand, dann mit der Schlaghand gerade schlagen. Nach jedem Schlag zurück in die Deckung."],
     "cross-hook": ["Cross und Haken", "Mit der Schlaghand gerade schlagen, dann mit gebeugtem Führarm den Haken setzen. Zurück in die Deckung."],
-    "knee to wall": ["Knie zur Wand", "Den Fuß knapp vor die Wand stellen und das Knie zur Wand führen. Die Ferse bleibt am Boden."]
+    "knee to wall": ["Knie zur Wand", "Den Fuß knapp vor die Wand stellen und das Knie zur Wand führen. Die Ferse bleibt am Boden."],
+    "double jab": ["Doppelter Jab", "Zweimal schnell mit der Führhand gerade schlagen und zurück in die Deckung."],
+    "double jab-cross": ["Doppelter Jab und Cross", "Zweimal mit der Führhand, dann einmal mit der Schlaghand gerade schlagen. Zurück in die Deckung."],
+    "jab-cross-jab": ["Jab, Cross und Jab", "Gerade schlagen: Führhand, Schlaghand und noch einmal Führhand. Zurück in die Deckung."],
+    "hook-cross": ["Haken und Cross", "Mit gebeugtem Führarm den Haken setzen, dann mit der Schlaghand gerade schlagen. Zurück in die Deckung."],
+    "roll-hook-cross": ["Roll, Haken und Cross", "In den Knien unter dem Schlag abrollen, dann mit dem Führarm den Haken setzen und mit der Schlaghand gerade schlagen."],
+    "shoulder circles": ["Schulterkreisen", "Die Arme locker hängen lassen und die Schultern langsam kreisen."],
+    "head turns": ["Kopfdrehen", "Aufrecht stehen und den Kopf sanft von einer Seite zur anderen drehen."],
+    "weight shift": ["Gewicht verlagern", "Breit stehen und das Gewicht langsam von einem Bein auf das andere verlagern."]
   },
   "terms": {
     "ALL": "ALLE",

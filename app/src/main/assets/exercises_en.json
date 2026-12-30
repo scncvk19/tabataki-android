@@ -11,6 +11,14 @@
     "cross": ["Cross", "Drive the rear hand straight forward, turn the hip and return to guard."],
     "jab-cross": ["Jab and Cross", "Punch straight with the lead hand, then with the rear hand. Return to guard after each punch."],
     "cross-hook": ["Cross and Hook", "Punch straight with the rear hand, then hook with the lead arm bent. Return to guard."],
-    "knee to wall": ["Knee to Wall", "Place the foot just in front of the wall and bring the knee to it. The heel stays down."]
+    "knee to wall": ["Knee to Wall", "Place the foot just in front of the wall and bring the knee to it. The heel stays down."],
+    "double jab": ["Double Jab", "Punch straight twice with the lead hand and return to guard."],
+    "double jab-cross": ["Double Jab and Cross", "Punch straight twice with the lead hand, then once with the rear hand. Return to guard."],
+    "jab-cross-jab": ["Jab, Cross and Jab", "Punch straight with the lead hand, the rear hand and the lead hand again. Return to guard."],
+    "hook-cross": ["Hook and Cross", "Hook with the lead arm bent, then punch straight with the rear hand. Return to guard."],
+    "roll-hook-cross": ["Roll, Hook and Cross", "Bend the knees and roll under the punch, then hook with the lead arm and punch straight with the rear hand."],
+    "shoulder circles": ["Shoulder Circles", "Let the arms hang loosely and move the shoulders in slow circles."],
+    "head turns": ["Head Turns", "Stand tall and turn the head gently from side to side."],
+    "weight shift": ["Weight Shifts", "Stand wide and shift your weight slowly from one leg to the other."]
   }
 }

@@ -206,7 +206,15 @@
     "cross": ["Cross", "Lanza recta la mano atrasada, gira la cadera y vuelve a la guardia."],
     "jab-cross": ["Jab y cross", "Golpea recto con la mano adelantada y después con la atrasada. Vuelve a la guardia tras cada golpe."],
     "cross-hook": ["Cross y gancho", "Golpea recto con la mano atrasada y lanza un gancho con el brazo adelantado flexionado. Vuelve a la guardia."],
-    "knee to wall": ["Rodilla a la pared", "Coloca el pie cerca de la pared y lleva la rodilla hacia ella. El talón queda en el suelo."]
+    "knee to wall": ["Rodilla a la pared", "Coloca el pie cerca de la pared y lleva la rodilla hacia ella. El talón queda en el suelo."],
+    "double jab": ["Doble jab", "Golpea recto dos veces con la mano adelantada y vuelve a la guardia."],
+    "double jab-cross": ["Doble jab y cross", "Golpea recto dos veces con la mano adelantada y una con la atrasada. Vuelve a la guardia."],
+    "jab-cross-jab": ["Jab, cross y jab", "Golpea recto con la mano adelantada, la atrasada y otra vez la adelantada. Vuelve a la guardia."],
+    "hook-cross": ["Gancho y cross", "Lanza un gancho con el brazo adelantado flexionado y después golpea recto con la mano atrasada. Vuelve a la guardia."],
+    "roll-hook-cross": ["Roll, gancho y cross", "Flexiona las rodillas y pasa por debajo del golpe; después gancho con el brazo adelantado y directo con la mano atrasada."],
+    "shoulder circles": ["Círculos de hombros", "Deja los brazos sueltos y mueve los hombros en círculos lentos."],
+    "head turns": ["Giros de cabeza", "De pie y erguido, gira la cabeza suavemente de un lado a otro."],
+    "weight shift": ["Cambios de peso", "Con las piernas separadas, pasa el peso despacio de una pierna a la otra."]
   },
   "terms": {
     "ALL": "TODOS",

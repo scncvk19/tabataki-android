@@ -83,9 +83,15 @@ internal object ExerciseTexts {
 
     private fun text(lang: Language, key: String?) = key?.let { loaded?.exercises?.get(lang)?.get(it) }
 
-    // Only names from the library are translated, other names in a plan stay as written.
-    fun name(lang: Language, name: String): String =
-        key(name)?.takeIf { it in loaded?.library.orEmpty() }?.let { text(lang, it) }?.name ?: name
+    // Only names from the library are translated, other names in a plan stay as written. That includes the name of
+    // a self-made exercise that equals a library name in some language.
+    fun name(lang: Language, name: String, exercises: List<Exercise> = emptyList()): String =
+        if (exercises.filter { it.name.normalized() == name.normalized() }.let { own -> own.isNotEmpty() && own.all { it.isCustom } }) name
+        else key(name)?.takeIf { it in loaded?.library.orEmpty() }?.let { text(lang, it) }?.name ?: name
+
+    // Name to store in a plan. The shown name is only a translation, so an unchanged field keeps the stored one.
+    fun planName(lang: Language, input: String, stored: String?, exercises: List<Exercise>): String =
+        if (stored != null && input == name(lang, stored, exercises)) stored else input
 
     // Short instruction for a routine. A description from the user's own library wins if exactly one exercise has
     // this name. Otherwise, or without a stored exercise, the text of the matching movement is shown.

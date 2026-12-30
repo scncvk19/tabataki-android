@@ -26,14 +26,71 @@ internal fun words(name: String) =
 
 internal fun movementByWords(name: String): String? {
     val text = words(name)
+    val punches = punches(text)
+    if (PUNCH_JAB in punches || PUNCH_CROSS in punches) return combinations[punches]
     // A variation such as "Breite Liegestütze langsam" is more precise than a single word.
-    ExerciseTexts.phrases().firstOrNull { (phrase, _) -> phrase in text }?.let { return it.second }
+    // "Wall Push-ups" and similar variations without an own sketch must not show the plain exercise.
+    ExerciseTexts.phrases().firstOrNull { (phrase, _) -> phrase in text && !variation.matches(text.replace(phrase, "  ")) }
+        ?.let { return it.second }
     // "Stretch triceps" must not show a strength exercise for the same muscle.
     val rules = if (stretching.matches(text)) mobilityRules else mobilityRules + trainingRules
-    return rules.firstOrNull { it.matches(text) }?.movement
+    return rules.firstOrNull { it.matches(text) }?.movement?.takeIf { it in oneSided || !oneSide.matches(text) }
 }
 
+private const val ONE_SIDE = "einbeinig|einarmig|single|one arm|one leg|one handed|unilateral|una pierna|un brazo|une jambe|un bras|una gamba|un braccio|" +
+    "tek bacak|tek kol|на одной|одной рук"
+private val oneSide = MovementRule(ONE_SIDE, "")
+private val oneSided = setOf("Pistol Squats", "Bulgarian Split Squats", "Dumbbell Rows")
+private val variation = MovementRule("$ONE_SIDE|wand|wall|jump|sprung|seitlich|side|lateral|reverse|rückwärts|umgekehrt|jack|jacks|tap|taps|" +
+    "sumo|split|incline|decline|schräg|hang|hängend|hanging|kabel|cable|romanian|rumän|handstand|pike|klatsch|clapping", "")
+
+private const val PUNCH_JAB = "jab"
+private const val PUNCH_CROSS = "cross"
+
+// Punches in the order of the name. Other actions are kept as "other", so that a sketch never shortens a combination.
+private fun punches(text: String): List<String> {
+    val words = text.trim().split(" ")
+    return words.flatMapIndexed { i, word ->
+        when {
+            word == "doppeljab" -> listOf(PUNCH_JAB, PUNCH_JAB)
+            word == "jab" || word == "jabs" || word == "джеб" ->
+                if (words.getOrNull(i - 1) in doubles) listOf(PUNCH_JAB, PUNCH_JAB) else listOf(PUNCH_JAB)
+            word == "cross" || word == "кросс" -> listOf(PUNCH_CROSS)
+            hookWords.any(word::startsWith) -> listOf("hook")
+            word in rollWords -> listOf("roll")
+            otherActions.any { it in word } -> listOf("other")
+            else -> emptyList()
+        }
+    }
+}
+
+private val doubles = setOf("double", "doppel", "doppelter", "doble", "doppio", "çift", "двойной")
+private val hookWords = listOf("haken", "hook", "gancho", "crochet", "gancio", "kroşe", "хук")
+private val rollWords = setOf("roll", "rolle", "rollen", "abrollen", "ролл")
+private val otherActions = listOf("haken", "uppercut", "aufwärts", "aparkat", "апперкот", "montante", "kick", "tritt", "knie", "knee", "ellbogen", "elbow",
+    "slip", "duck", "weave", "ausweich", "meid", "pendel", "abtauch", "esquiv", "schivat", "уклон", "ныр",
+    "trainer", "training", "body", "fit", "country", "over", "crunch", "legged")
+
+private val combinations = mapOf(
+    listOf("jab") to "jab",
+    listOf("jab", "jab") to "double jab",
+    listOf("cross") to "cross",
+    listOf("jab", "cross") to "jab-cross",
+    listOf("jab", "jab", "cross") to "double jab-cross",
+    listOf("jab", "cross", "jab") to "jab-cross-jab",
+    listOf("cross", "hook") to "cross-hook",
+    listOf("hook", "cross") to "hook-cross",
+    listOf("roll", "hook", "cross") to "roll-hook-cross"
+)
+internal val punchMovements get() = combinations.values
+
 internal val mobilityRules = listOf(
+    MovementRule("schultern kreis|schulter kreis|schulterkreis|shoulder circle|shoulder roll|círculos de hombro|cercles d épaule|cerchi con le spalle|" +
+        "omuz çevir|круги плечами|вращения плечами", "shoulder circles"),
+    MovementRule("kopf & dreh|kopfdreh|head turn|giros de cabeza|rotations de la tête|rotazioni della testa|baş çevir|повороты головы", "head turns"),
+    MovementRule("seitneig|seitbeug|side bend|inclinación lateral|flexion latérale|flessione laterale|yana eğil|наклоны в сторону", "Side Bends"),
+    MovementRule("seitlich verlager|gewicht verlager|gewicht seitlich verlager|gewichtsverlager|weight shift|cambio de peso|transfert de poids|" +
+        "spostamento del peso|ağırlık aktar|перенос веса", "weight shift"),
     MovementRule("hüftbeuger|hip flexor|flexores de cadera|flexor de cadera|fléchisseurs de la hanche|flessori dell anca|kalça fleksör|сгибател",
         "Lunge Stretch"),
     MovementRule("knie zur wand|knee to wall|rodilla a la pared|genou au mur|ginocchio al muro|diz duvara|колено к стене", "knee to wall"),
@@ -127,7 +184,7 @@ internal val trainingRules = listOf(
         "High Knees", without = "hang|hängend|hanging|colg"),
     MovementRule("anfersen|butt kick|talones al gl|talons fesses|calci ai glutei|topuk kalça|захлёст", "Butt Kicks"),
     MovementRule("clamshell|muschel|almeja|coquillage|conchiglia|istiridye|ракушк", "Clamshells"),
-    MovementRule("seitstep|seitschritt|sidestep|side step|side shuffle|pasos laterales|pas latéraux|pas chassés|passi laterali|yana adım|шаги в сторону|приставные шаги",
+    MovementRule("seitstep|seitliche schritte|schritte seit|schritte zur seite|seitschritt|sidestep|side step|side shuffle|pasos laterales|pas latéraux|pas chassés|passi laterali|yana adım|шаги в сторону|приставные шаги",
         "side steps", without = "band|banda|elástic|élastique|elastico|bant|bantla|лентой"),
 
     // Pulling and weights
@@ -146,15 +203,10 @@ internal val trainingRules = listOf(
     MovementRule("dips |dip |fondos|отжимания на брусьях", "Dips"),
     MovementRule("farmer|koffertragen|paseo del granjero|marche du fermier|camminata del contadino|çiftçi", "Farmer's Walk"),
 
-    // Boxing and kicks. A combination needs its own sketch, otherwise it is left out.
+    // Boxing and kicks. Punches are handled in punches().
     MovementRule("schattenbox|shadow box|boxeo de sombra|boxe à vide|boxe a vuoto|gölge boks|бой с тенью", "Shadow Boxing (Cardio)"),
     MovementRule("boxsack|sandsack|heavy bag|golpes al saco|frappe au sac|colpi al sacco|kum torba", "Heavy Bag Combos"),
     MovementRule("roundhouse|patada circular|patadas circulares|coup de pied circulaire|calci circolari|dairesel tekme|круговые удары ног", "Roundhouse Kicks"),
-    MovementRule("jab & cross |джеб & кросс", "jab-cross", without = OTHER_PUNCHES),
-    MovementRule("cross & haken|cross & hook|cross & gancho|cross & crochet|cross & gancio|cross & kroşe|кросс & хук", "cross-hook",
-        without = "jab|doppeljab|джеб|kick|knie |slip"),
-    MovementRule("jab|doppeljab|double jab|джеб", "jab", without = "$OTHER_PUNCHES|cross|кросс"),
-    MovementRule("cross |кросс ", "cross", without = "$OTHER_PUNCHES|trainer|body|fit|jab|джеб"),
 
     // Running and jumping
     MovementRule("seilspring|seilhüpf|springseil|jump rope|rope skipping|saltar a la comba|corde à sauter|salto con la corda|ip atlama|скакалк", "Jump Rope"),
@@ -162,10 +214,9 @@ internal val trainingRules = listOf(
     MovementRule("sprint|esprint|scatti|спринт", "Sprints"),
     MovementRule("laufband|treadmill|cinta de correr|tapis roulant|tapis de course|koşu band|беговая дорожка", "Treadmill Running"),
     MovementRule("jogg|^laufen|locker laufen|dauerlauf|^run |^running|^trotar|^trote|^correr|^carrera|^course|^footing|^corsa|^koşu|^бег ", "jogging"),
-    MovementRule("ausgehen |^gehen|locker gehen|zügig gehen|spazier|^walk|^caminar|^marche |^camminata |^yürüyüş|^ходьба ", "walking"),
+    MovementRule("marschier|march |marching|ausgehen |^gehen|locker gehen|zügig gehen|spazier|^walk|^caminar|^marche |^camminata |^yürüyüş|^ходьба ", "walking"),
     MovementRule("crosstrainer|elliptical|elíptica|elliptique|ellittica|eliptik|эллипс", "Elliptical"),
     MovementRule("^fahrrad|radfahren|spin bike|cycling|bicicleta|^vélo|cyclette|^bisiklet|велотренаж", "Spin Bike"),
     MovementRule("treppensteig|stair climb|subir escaleras|montée d escalier|merdiven çık", "Stair Climber")
 )
 
-private const val OTHER_PUNCHES = "haken|hook|uppercut|aufwärts|gancho|crochet|gancio|kroşe|aparkat|хук|апперкот|kick|tritt|knie |knee|ellbogen|elbow|slip"

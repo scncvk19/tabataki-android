@@ -156,7 +156,7 @@ fun SettingsScreen(tabataState: TabataState) {
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("${index + 1}. ${ExerciseTexts.name(lang, routine.name)}", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                                Text("${index + 1}. ${ExerciseTexts.name(lang, routine.name, tabataState.exercises)}", fontSize = 16.sp, fontWeight = FontWeight.Medium)
                                 Text("${routine.work} ${str("unit_s")} / ${routine.rest} ${str("unit_s")}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -246,10 +246,9 @@ fun ActiveTimerScreen(tabataState: TabataState) {
                 val index = tabataState.currentRoutineIndex
                 val list = tabataState.activePlaylist
                 Text("${index + 1} / ${list.size}   " + (list.getOrNull(index + 1)?.let {
-                    lang.text("next") + ExerciseTexts.name(lang, it.name)
+                    lang.text("next") + ExerciseTexts.name(lang, it.name, tabataState.exercises)
                 } ?: lang.text("last_exercise")), color = MaterialTheme.colorScheme.primary)
-                val exercises by tabataState.exercises.collectAsState(initial = emptyList())
-                val guide = ExerciseTexts.guide(lang, tabataState.currentRoutineName, exercises)
+                val guide = ExerciseTexts.guide(lang, tabataState.currentRoutineName, tabataState.exercises)
                 MovementGuide(tabataState.currentRoutineName, guide)
                 Text(guide)
             }

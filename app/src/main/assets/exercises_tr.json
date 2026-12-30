@@ -206,7 +206,15 @@
     "cross": ["Cross", "Arkadaki elini düz uzat, kalçanı döndür ve gardına dön."],
     "jab-cross": ["Jab ve cross", "Önce öndeki, sonra arkadaki elinle düz vur. Her yumruktan sonra gardına dön."],
     "cross-hook": ["Cross ve kroşe", "Arka elinle düz vur, sonra bükülü ön kolunla kroşe at. Gardına dön."],
-    "knee to wall": ["Diz duvara", "Ayağını duvarın hemen önüne koy ve dizini duvara götür. Topuk yerde kalır."]
+    "knee to wall": ["Diz duvara", "Ayağını duvarın hemen önüne koy ve dizini duvara götür. Topuk yerde kalır."],
+    "double jab": ["Çift jab", "Öndeki elinle iki kez düz vur ve gardına dön."],
+    "double jab-cross": ["Çift jab ve cross", "Öndeki elinle iki kez, sonra arkadakiyle bir kez düz vur. Gardına dön."],
+    "jab-cross-jab": ["Jab, cross ve jab", "Önce öndeki, sonra arkadaki, sonra yine öndeki elinle düz vur. Gardına dön."],
+    "hook-cross": ["Kroşe ve cross", "Bükülü ön kolunla kroşe at, sonra arkadaki elinle düz vur. Gardına dön."],
+    "roll-hook-cross": ["Roll, kroşe ve cross", "Dizlerini bükerek yumruğun altından geç, sonra ön kolunla kroşe at ve arkadaki elinle düz vur."],
+    "shoulder circles": ["Omuz çevirme", "Kollarını gevşek bırak ve omuzlarını yavaşça çevir."],
+    "head turns": ["Baş çevirme", "Dik dur ve başını yavaşça bir yandan diğerine çevir."],
+    "weight shift": ["Ağırlık aktarma", "Bacaklarını aç ve ağırlığını yavaşça bir bacaktan diğerine aktar."]
   },
   "terms": {
     "ALL": "TÜMÜ",

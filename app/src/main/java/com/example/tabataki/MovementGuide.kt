@@ -229,6 +229,8 @@ internal fun DrawScope.drawMovement(movement: Movement, progress: Float, body: C
                 line(Point(24f, y), Point(96f, y), load, 3f)
                 listOf(24f, 96f).forEach { line(Point(it, y - 12), Point(it, y + 58), load, 3f) }
             }
+            // Shows where the head is turned to, taken from the slight curve of the spine.
+            "face" -> line(pose.head, Point(pose.head.x + pose.values[5] * 11, pose.head.y + 1), body, 3f)
             "palm" -> hands[0].let { line(it, Point(it.x + (hands[1].x - 82) * .8f, it.y - 6), accent, 3.5f) }
         }
     }

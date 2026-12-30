@@ -206,7 +206,15 @@
     "cross": ["Cross", "Distendi la mano dietro, ruota l'anca e torna in guardia."],
     "jab-cross": ["Jab e cross", "Colpisci dritto con la mano avanti, poi con quella dietro. Torna in guardia dopo ogni colpo."],
     "cross-hook": ["Cross e gancio", "Colpisci dritto con la mano dietro, poi porta il gancio con il braccio avanti piegato. Torna in guardia."],
-    "knee to wall": ["Ginocchio al muro", "Metti il piede vicino al muro e porta il ginocchio verso di esso. Il tallone resta a terra."]
+    "knee to wall": ["Ginocchio al muro", "Metti il piede vicino al muro e porta il ginocchio verso di esso. Il tallone resta a terra."],
+    "double jab": ["Doppio jab", "Colpisci dritto due volte con la mano avanti e torna in guardia."],
+    "double jab-cross": ["Doppio jab e cross", "Colpisci dritto due volte con la mano avanti, poi una con quella dietro. Torna in guardia."],
+    "jab-cross-jab": ["Jab, cross e jab", "Colpisci dritto con la mano avanti, quella dietro e di nuovo quella avanti. Torna in guardia."],
+    "hook-cross": ["Gancio e cross", "Porta il gancio con il braccio avanti piegato, poi colpisci dritto con la mano dietro. Torna in guardia."],
+    "roll-hook-cross": ["Roll, gancio e cross", "Piega le ginocchia e passa sotto il colpo, poi gancio con il braccio avanti e diretto con la mano dietro."],
+    "shoulder circles": ["Cerchi con le spalle", "Lascia le braccia morbide e ruota lentamente le spalle."],
+    "head turns": ["Rotazioni della testa", "In piedi, schiena dritta, gira dolcemente la testa da un lato all'altro."],
+    "weight shift": ["Spostamenti del peso", "A gambe larghe, sposta lentamente il peso da una gamba all'altra."]
   },
   "terms": {
     "ALL": "TUTTI",

@@ -299,6 +299,7 @@ fun RoutinesScreen(
                         RoutineCard(
                             routine = routine,
                             lang = lang,
+                            exercises = tabataState.exercises,
                             onEdit = {
                                 editingRoutine = routine
                                 suggestedExercise = null
@@ -358,6 +359,7 @@ fun RoutinesScreen(
             initialRoutine = editingRoutine,
             suggestedExercise = suggestedExercise,
             lang = lang,
+            exercises = tabataState.exercises,
             onDismiss = { routineDialog = false },
             onSave = { name, work, rest, rounds ->
                 val current = repo.getDays()
@@ -416,7 +418,7 @@ fun DayCard(
 }
 
 @Composable
-fun RoutineCard(routine: Routine, lang: Language, onEdit: () -> Unit, onDelete: () -> Unit) {
+fun RoutineCard(routine: Routine, lang: Language, exercises: List<Exercise>, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -424,7 +426,7 @@ fun RoutineCard(routine: Routine, lang: Language, onEdit: () -> Unit, onDelete: 
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(ExerciseTexts.name(lang, routine.name), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(ExerciseTexts.name(lang, routine.name, exercises), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 val seconds = "\u00A0" + lang.text("unit_s")
                 Text("${lang.text("work")}: ${routine.work}$seconds | ${lang.text("rest")}: ${routine.rest}$seconds | " +
                     "${lang.text("rounds")}: ${routine.rounds}", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -440,10 +442,12 @@ fun AddRoutineDialog(
     initialRoutine: Routine?,
     suggestedExercise: Exercise?,
     lang: Language,
+    exercises: List<Exercise>,
     onDismiss: () -> Unit,
     onSave: (String, Int, Int, Int) -> Unit
 ) {
-    val shownName = (initialRoutine?.name ?: suggestedExercise?.name).orEmpty().let { ExerciseTexts.name(lang, it) }
+    val storedName = initialRoutine?.name ?: suggestedExercise?.name
+    val shownName = ExerciseTexts.name(lang, storedName.orEmpty(), exercises)
     var name by remember(initialRoutine?.id, suggestedExercise?.id) { mutableStateOf(shownName) }
     var work by remember(initialRoutine?.id) { mutableIntStateOf(initialRoutine?.work ?: 20) }
     var rest by remember(initialRoutine?.id) { mutableIntStateOf(initialRoutine?.rest ?: 10) }
@@ -465,7 +469,7 @@ fun AddRoutineDialog(
                 NumberSelector(AppStrings.get(lang, "rounds"), rounds) { rounds = it }
             }
         },
-        confirmButton = { Button(onClick = { onSave(if (name == shownName && initialRoutine != null) initialRoutine.name else name, work, rest, rounds) }) { Text(AppStrings.get(lang, "save")) } },
+        confirmButton = { Button(onClick = { onSave(ExerciseTexts.planName(lang, name, storedName, exercises), work, rest, rounds) }) { Text(AppStrings.get(lang, "save")) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(AppStrings.get(lang, "cancel")) } }
     )
 }

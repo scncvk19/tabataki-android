@@ -86,6 +86,12 @@ class ExerciseTextsTest {
         Triple("Arme an der Wand hoch", "Scapular Wall Slides", "an der Wand"),
         Triple("Knie zur Wand L/R", "knee to wall", "Ferse bleibt am Boden"),
         Triple("Waden mobil L/R", "Calf Stretch", "Ferse in den Boden"),
+        Triple("Schultern kreisen", "shoulder circles", "Schultern langsam kreisen"),
+        Triple("Kopf sanft drehen L/R", "head turns", "den Kopf sanft"),
+        Triple("Seitneigung L/R", "Side Bends", "Seite"),
+        Triple("Seitlich verlagern", "weight shift", "das Gewicht"),
+        Triple("Locker marschieren", "walking", "Tempo gehen"),
+        Triple("Seitliche Schritte", "side steps", "seitwärts"),
         // Strength
         Triple("Kniebeuge zügig hoch", "Squats", "Hüfte absenken"),
         Triple("Hüftknick", "hip hinge", "nach hinten schieben"),
@@ -102,9 +108,12 @@ class ExerciseTextsTest {
         Triple("Seitsteps · Stopp", "side steps", "seitwärts"),
         Triple("Jab · zügig zurück", "jab", "Führhand"),
         Triple("Jab · Distanz halten", "jab", "Führhand"),
-        Triple("Doppeljab · zurück", "jab", "Führhand"),
+        Triple("Doppeljab · zurück", "double jab", "Zweimal"),
+        Triple("Doppeljab · Cross", "double jab-cross", "dann einmal mit der Schlaghand"),
+        Triple("Haken – Cross", "hook-cross", "dann mit der Schlaghand"),
+        Triple("Roll · Haken – Cross", "roll-hook-cross", "abrollen"),
         Triple("Jab – Cross · raus", "jab-cross", "dann mit der Schlaghand"),
-        Triple("Jab – Cross – Jab", "jab-cross", "dann mit der Schlaghand"),
+        Triple("Jab – Cross – Jab", "jab-cross-jab", "noch einmal Führhand"),
         Triple("Cross – Haken hoch", "cross-hook", "den Haken setzen"),
         Triple("Joggen · 3 Minuten", "jogging", "Locker laufen"),
         Triple("Locker joggen", "jogging", "Locker laufen"),
@@ -133,7 +142,8 @@ class ExerciseTextsTest {
     }
 
     @Test fun uncertainNamesShowNoForeignSketchOrInstruction() {
-        listOf("Zähne putzen", "Combate libre", "In die Hocke gehen", "Bizeps lösen", "Jab – Haken", "Cross – Kick",
+        listOf("Zähne putzen", "Combate libre", "In die Hocke gehen", "Bizeps lösen", "Jab – Haken", "Cross – Kick", "Cross – Jab", "Jab – Cross – Ausweichen",
+            "Haken – Cross – Haken", "Aufwärtshaken – Cross", "Cross Training", "Wall Push-ups", "Single Leg Glute Bridge", "Einbeiniges Wadenheben",
             "Kettlebell Rudern aufrecht", "Knieheben im Hang", "Split Squat", "Crosstraining", "Seitliches Beinheben",
             "Plank Jacks", "Rumänisches Kreuzheben", "Runden zählen", "Atmen · Pause").forEach { name ->
             assertNull(name, movementKey(name))
@@ -151,6 +161,7 @@ class ExerciseTextsTest {
         }
         assertEquals("", wrong.joinToString("\n"))
         (mobilityRules + trainingRules).forEach { assertNotNull(it.movement, movementFor(it.movement)) }
+        punchMovements.forEach { assertNotNull(it, movementFor(it)) }
     }
 
     private val similar = setOf(
@@ -167,6 +178,24 @@ class ExerciseTextsTest {
         assertTrue("zur Hüfte" in ExerciseTexts.guide(Language.DE, "Rudern mit Hanteln", twice))
         assertEquals(ExerciseTexts.localized(Language.FR, stock).description,
             ExerciseTexts.guide(Language.FR, "Push-ups", listOf(stock)))
+    }
+
+    // Catalog selection, unchanged saving and timer, with a self-made exercise that is named like a translated one.
+    @Test fun ownExerciseKeepsItsNameAndInstructionInAPlan() {
+        val stock = texts.library.getValue("Bob and Weave")
+        val own = Exercise(9, "Abtauchen und Pendeln", "BOXEN", "Meine Anleitung", "Beine", true)
+        val list = listOf(stock, own)
+        Language.entries.forEach { lang ->
+            assertEquals(own.name, ExerciseTexts.name(lang, own.name, list))
+            val saved = ExerciseTexts.planName(lang, ExerciseTexts.name(lang, own.name, list), own.name, list)
+            assertEquals(own.name, saved)
+            Language.entries.forEach { assertEquals("Meine Anleitung", ExerciseTexts.guide(it, saved, list)) }
+            // The built-in exercise is shown translated, but stored with its own name.
+            val shown = ExerciseTexts.name(lang, stock.name, list)
+            assertEquals(texts.exercises.getValue(lang).getValue(stock.name).name, shown)
+            assertEquals(stock.name, ExerciseTexts.planName(lang, shown, stock.name, list))
+            assertEquals("Neu", ExerciseTexts.planName(lang, "Neu", own.name, list))
+        }
     }
 
     @Test fun ownExercisesKeepTheirWordsAndCategory() {

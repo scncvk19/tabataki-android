@@ -206,7 +206,15 @@
     "cross": ["Cross", "Lancez la main arrière tout droit, tournez la hanche et revenez en garde."],
     "jab-cross": ["Jab et cross", "Frappez droit avec la main avant, puis avec la main arrière. Revenez en garde après chaque coup."],
     "cross-hook": ["Cross et crochet", "Frappez droit avec la main arrière, puis lancez un crochet du bras avant plié. Revenez en garde."],
-    "knee to wall": ["Genou au mur", "Placez le pied près du mur et amenez le genou vers lui. Le talon reste au sol."]
+    "knee to wall": ["Genou au mur", "Placez le pied près du mur et amenez le genou vers lui. Le talon reste au sol."],
+    "double jab": ["Double jab", "Frappez droit deux fois avec la main avant et revenez en garde."],
+    "double jab-cross": ["Double jab et cross", "Frappez droit deux fois avec la main avant, puis une fois avec la main arrière. Revenez en garde."],
+    "jab-cross-jab": ["Jab, cross et jab", "Frappez droit avec la main avant, la main arrière, puis encore la main avant. Revenez en garde."],
+    "hook-cross": ["Crochet et cross", "Lancez un crochet du bras avant plié, puis frappez droit avec la main arrière. Revenez en garde."],
+    "roll-hook-cross": ["Roll, crochet et cross", "Pliez les genoux et passez sous le coup, puis crochet du bras avant et direct de la main arrière."],
+    "shoulder circles": ["Cercles d'épaules", "Laissez les bras relâchés et faites lentement tourner les épaules."],
+    "head turns": ["Rotations de la tête", "Tenez-vous droit et tournez doucement la tête d'un côté à l'autre."],
+    "weight shift": ["Transferts de poids", "Jambes écartées, passez lentement votre poids d'une jambe à l'autre."]
   },
   "terms": {
     "ALL": "TOUS",
