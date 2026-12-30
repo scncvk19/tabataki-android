@@ -5,6 +5,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ReviewRegressionTest {
+    @Test fun lockingWithoutGpsDoesNotPauseAnActiveTimer() {
+        var pauses = 0
+        val timer = WorkoutBackground(null, Language.DE) { pauses++ }
+        repeat(3) {
+            timer.visibilityChanged(visible = false)
+            timer.visibilityChanged(visible = true)
+        }
+        assertNull(timer.run)
+        assertEquals(0, pauses)
+        timer.unavailable()
+        assertTrue(timer.failed)
+        assertEquals(0, pauses)
+        timer.visibilityChanged(visible = false)
+        assertEquals(1, pauses)
+    }
+
+    @Test fun failureAfterImmediateLockPausesWithAndWithoutGps() {
+        for (run in listOf(null, RunTracker())) {
+            var pauses = 0
+            val timer = WorkoutBackground(run, Language.DE) { pauses++ }
+            timer.visibilityChanged(visible = false)
+            assertEquals(0, pauses)
+            timer.unavailable()
+            assertEquals(1, pauses)
+        }
+    }
+
     @Test fun halfHourInterruptionPausesBeforeFinalTickAndResumeStartsFresh() = runBlocking {
         var now = 0L
         var paused = false

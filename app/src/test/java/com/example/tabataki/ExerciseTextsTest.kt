@@ -121,6 +121,43 @@ class ExerciseTextsTest {
         Triple("Locker ausgehen", "walking", "Tempo gehen")
     )
 
+    @Test fun shoulderBladePushUpsKeepArmsStraightAndShowUpperBackMotion() {
+        val key = "Scapular Push-ups"
+        val sketch = requireNotNull(movementFor(key))
+        for (name in listOf("Schulterblatt Liegestützen", "Schulterblatt-Liegestütze",
+            "Schulterblattliegestütz", "Schulterblatt-Liegestützen · 10x", "Schulterblatt Liege Stütze")) {
+            assertSame(name, sketch, movementFor(name))
+            assertEquals(name, ExerciseTexts.guide(Language.DE, key), ExerciseTexts.guide(Language.DE, name))
+        }
+        assertNotSame(sketch, movementFor("Liegestütze"))
+        assertNotSame(sketch, movementFor("Schulterblatt-Liegestützen an der Wand"))
+        assertNotEquals(sketch.pose(0f).spine, sketch.pose(1f).spine)
+        repeat(20) { step ->
+            val pose = sketch.pose(step / 10f)
+            for (arm in listOf(0, 2)) {
+                assertEquals(Point(84f, 94f), pose.end(arm))
+                val middle = pose.shoulder.towards(pose.end(arm), .5f)
+                assertEquals(middle.x, pose.joint(arm).x, .001f)
+                assertEquals(middle.y, pose.joint(arm).y, .001f)
+            }
+        }
+    }
+
+    @Test fun scapularVariantsAreNotMistakenForRegularPushUps() {
+        val key = "Scapular Push-ups"
+        for (name in listOf("Scapula Push-ups", "Scapular Push-up", "Scapula Pushups",
+            "Scapula Liegestütze", "Skapula-Liegestütze", "Schulterblätter Liegestütze",
+            "Schulterblätter-Liegestützen · 8x")) {
+            assertEquals(name, key, movementKey(name))
+            assertSame(name, movementFor(key), movementFor(name))
+            assertEquals(name, ExerciseTexts.guide(Language.DE, key), ExerciseTexts.guide(Language.DE, name))
+        }
+        assertEquals("Push-ups", movementKey("Push-ups · 8x"))
+        assertEquals("Scapular Wall Slides", movementKey("Scapular Wall Slides · 8x"))
+        assertNull(movementKey("Scapula Push-ups an der Wand"))
+        assertNull(movementKey("Schulterblätter Liegestütze einarmig"))
+    }
+
     @Test fun planNamesShowTheirOwnSketchAndInstruction() {
         plan.forEach { (name, key, instruction) ->
             assertEquals(name, key, movementKey(name))
