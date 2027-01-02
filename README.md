@@ -4,7 +4,7 @@
 
 **[Tabataki-1.1.2.apk](https://github.com/scncvk19/tabataki-android/releases/download/v1.1.2/Tabataki-1.1.2.apk)** · [Latest release](https://github.com/scncvk19/tabataki-android/releases/latest) · [Issues](https://github.com/scncvk19/tabataki-android/issues) · [OWA Labs](https://www.owalab.tech/)
 
-<p><img src="https://www.owalab.tech/images/projects/tabataki/MainScreen.jpeg" alt="Tabataki – Startbildschirm und Intervall-Einstellungen" width="260"> <img src="https://www.owalab.tech/images/projects/tabataki/Tabata%20Timer.jpeg" alt="Tabataki – laufender Tabata-Timer" width="260"></p>
+<p><img src="docs/images/main-screen.jpeg" alt="Tabataki – Startbildschirm und Intervall-Einstellungen" width="260"> <img src="docs/images/tabata-timer.jpeg" alt="Tabataki – laufender Tabata-Timer" width="260"></p>
 
 🇩🇪 [Deutsch](#deutsch)  
 🇬🇧 [English](#english)
